@@ -1,0 +1,32 @@
+[project]
+name = "backend"
+version = "0.1.0"
+description = "A network infrastructure validation platform designed to detect configuration errors, connectivity failures, and security policy violations before deployment to production environments."
+readme = "README.md"
+authors = [
+    { name = "Thanh Pham", email = "thanhagar123@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi[standard]>=0.168.0",
+    "uvicorn>=0.56.0",
+]
+
+[project.scripts]
+backend = "app:main"
+
+[tool.uv.build-backend]
+module-name = "app"
+module-root = ""
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
