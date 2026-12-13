@@ -1,0 +1,12 @@
+version: "1.0"
+topology: lab1
+default: deny
+require_routes: {R1: [dmz, app, data], R2: [edge]}
+require_connected: [A1]
+flows:
+  P1: {src: client, dst: web, proto: tcp, port: 80, expect: ALLOW}
+  P2: {src: web, dst: api, proto: tcp, port: 8000, expect: ALLOW}
+  P3: {src: api, dst: db, proto: tcp, port: 5432, expect: ALLOW}
+  P4: {src: web, dst: db, proto: tcp, port: 5432, expect: DENY}
+  P5: {src: client, dst: db, proto: tcp, port: 5432, expect: DENY}
+  P6: {src: client, dst: api, proto: tcp, port: 8000, expect: DENY}
