@@ -1,7 +1,13 @@
-from ipaddress import IPv4Address
-from typing import Annotated, Literal
+from ipaddress import IPv4Address, IPv4Network
+from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictBool,
+    model_validator,
+)
 
 # Id type assumes IDs are nonempty strings without whitespace
 Id = Annotated[str, Field(pattern=r"^\S+$")]
@@ -71,8 +77,6 @@ class TestCases(LabDocument):
 # ==========================================
 # Baseline & Candidate
 # ==========================================
-
-
 class Route(ContractModel):
     node: Id
     dst: list[Id]
@@ -96,20 +100,56 @@ class Snapshot(LabDocument):
     allow: dict[Id, AllowRules]
 
 
+# ==========================================
+# Topology
+# ==========================================
+
+
+class Topology(Document):
+    id: Id
+    networks: dict[Id, IPv4Network]
+    nodes: dict[Id, dict[Id, IPv4Address]]
+    services: dict[Id, Id]
+    depends_on: dict[Id, list[Id]]
+
+    @model_validator(mode="after")
+    def check_topology(self) -> Self:
+        seen: dict[IPv4Address, str] = {}
+
+        for node, interfaces in self.nodes.items():
+            for network, ip in interfaces.items():
+                location = f"nodes.{node}.{network}"
+
+                if network not in self.networks:
+                    raise ValueError(f"{location}: unknown network")
+
+                if ip not in self.networks[network]:
+                    raise ValueError(f"{location}: {ip} outside subnet")
+
+                if ip in seen:
+                    raise ValueError(f"{location}: duplicate IP {ip} at {seen[ip]}")
+
+                seen[ip] = location
+
+        for service, node in self.services.items():
+            if node not in self.nodes:
+                raise ValueError(f"services.{service}: unknown node {node}")
+
+        for service, dependencies in self.depends_on.items():
+            for name in [service, *dependencies]:
+                if name not in self.services:
+                    raise ValueError(f"depends_on.{service}: unknown service {name}")
+        return self
+
+
 if __name__ == "__main__":
     from app.parsers.yaml_loader import yaml_loader
 
     data = yaml_loader("S1")
-    baseline = Snapshot.model_validate(data["baseline"])
-    candidate = Snapshot.model_validate(data["candidate"])
+    topology = Topology.model_validate(data["topology"])
 
-    print(baseline.revision)
-    print(candidate.revision)
-
-    print(baseline.routes["R1"].via)
-    print(type(baseline.routes["R1"].via))
-
-    print(baseline.attachments["A1"].state)
-
-    print(baseline.allow["F3"])
-    print("F3" in candidate.allow)
+    print(topology.id)
+    print(topology.networks["app"])
+    print(topology.nodes["api"]["app"])
+    print(topology.services["orders"])
+    print(topology.depends_on["orders"])
