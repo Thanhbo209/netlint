@@ -1,6 +1,7 @@
 from copy import deepcopy
 
 import pytest
+
 from app.engines.diff import keyed_diff
 from app.schemas.contract import Snapshot
 
