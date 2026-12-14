@@ -49,12 +49,9 @@ if __name__ == "__main__":
     import json
 
     from app.parsers.yaml_loader import yaml_loader
+    from app.schemas.contract import Contract
 
-    data = yaml_loader("S1")
-
-    baseline = Snapshot.model_validate(data["baseline"])
-    candidate = Snapshot.model_validate(data["candidate"])
-
-    changes = keyed_diff(baseline, candidate)
+    contract = Contract.model_validate(yaml_loader("S1"))
+    changes = keyed_diff(contract.baseline, contract.candidate)
 
     print(json.dumps(changes, indent=2))

@@ -142,14 +142,94 @@ class Topology(Document):
         return self
 
 
+class Contract(ContractModel):
+    """The five v1 YAML documents, validated together before computing a diff."""
+
+    topology: Topology
+    baseline: Snapshot
+    candidate: Snapshot
+    policies: Policies
+    test_cases: TestCases = Field(alias="test-cases")
+
+    @model_validator(mode="after")
+    def check_references(self) -> Self:
+        documents = {
+            "baseline": self.baseline,
+            "candidate": self.candidate,
+            "policies": self.policies,
+            "test-cases": self.test_cases,
+        }
+        for name, document in documents.items():
+            if document.topology != self.topology.id:
+                raise ValueError(
+                    f"{name}.topology: expected {self.topology.id}, got {document.topology}"
+                )
+
+        self._check_snapshot("baseline", self.baseline)
+        self._check_snapshot("candidate", self.candidate)
+        self._check_policies()
+
+        for key, probe in self.test_cases.tests.items():
+            if probe.policy not in self.policies.flows:
+                raise ValueError(
+                    f"test-cases.tests.{key}.policy: unknown policy {probe.policy}"
+                )
+        return self
+
+    def _check_snapshot(self, name: str, snapshot: Snapshot) -> None:
+        for key, route in snapshot.routes.items():
+            path = f"{name}.routes.{key}"
+            if route.node not in self.topology.nodes:
+                raise ValueError(f"{path}.node: unknown node {route.node}")
+            for network in route.dst:
+                if network not in self.topology.networks:
+                    raise ValueError(f"{path}.dst: unknown network {network}")
+
+        for key, link in snapshot.attachments.items():
+            path = f"{name}.attachments.{key}"
+            if link.node not in self.topology.nodes:
+                raise ValueError(f"{path}.node: unknown node {link.node}")
+            if link.network not in self.topology.networks:
+                raise ValueError(f"{path}.network: unknown network {link.network}")
+
+        for key, (src, dst, _, _) in snapshot.allow.items():
+            self._check_endpoints(f"{name}.allow.{key}", src, dst)
+
+    def _check_endpoints(self, path: str, src: str, dst: str) -> None:
+        if src not in self.topology.nodes:
+            raise ValueError(f"{path}.src: unknown node {src}")
+        if dst not in self.topology.nodes:
+            raise ValueError(f"{path}.dst: unknown node {dst}")
+
+    def _check_policies(self) -> None:
+        for key, flow in self.policies.flows.items():
+            self._check_endpoints(f"policies.flows.{key}", flow.src, flow.dst)
+
+        # A candidate can remove required resources. Keep those changes for the
+        # diff and policy checks by resolving trusted IDs against the baseline.
+        for key, destinations in self.policies.require_routes.items():
+            if key not in self.baseline.routes:
+                raise ValueError(
+                    f"policies.require_routes: unknown baseline route {key}"
+                )
+            for network in destinations:
+                if network not in self.topology.networks:
+                    raise ValueError(
+                        f"policies.require_routes.{key}: unknown network {network}"
+                    )
+
+        for key in self.policies.require_connected:
+            if key not in self.baseline.attachments:
+                raise ValueError(
+                    f"policies.require_connected: unknown baseline attachment {key}"
+                )
+
+
 if __name__ == "__main__":
     from app.parsers.yaml_loader import yaml_loader
 
-    data = yaml_loader("S1")
-    topology = Topology.model_validate(data["topology"])
-
-    print(topology.id)
-    print(topology.networks["app"])
-    print(topology.nodes["api"]["app"])
-    print(topology.services["orders"])
-    print(topology.depends_on["orders"])
+    contract = Contract.model_validate(yaml_loader("S1"))
+    probe = contract.test_cases.tests["T3"]
+    flow = contract.policies.flows[probe.policy]
+    print(contract.topology.id, contract.baseline.revision, contract.candidate.revision)
+    print(probe.policy, flow.src, flow.dst, flow.port)
