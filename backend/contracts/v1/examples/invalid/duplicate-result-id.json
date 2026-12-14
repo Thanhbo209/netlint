@@ -1,0 +1,64 @@
+{
+  "version": "1.0",
+  "run_id": "lab1-s1-001",
+  "revision": "c1",
+  "base": "b1",
+  "mode": "full",
+  "reason": "S1",
+  "selected": ["T1", "T2", "T3", "T4", "T5", "T6"],
+  "diff": null,
+  "impact": null,
+  "static_checks": [],
+  "results": [
+    {
+      "id": "T1",
+      "expected": "ALLOW",
+      "actual": null,
+      "status": "PENDING",
+      "ms": null,
+      "evidence": null
+    },
+    {
+      "id": "T1",
+      "expected": "ALLOW",
+      "actual": null,
+      "status": "PENDING",
+      "ms": null,
+      "evidence": null
+    },
+    {
+      "id": "T3",
+      "expected": "ALLOW",
+      "actual": null,
+      "status": "PENDING",
+      "ms": null,
+      "evidence": null
+    },
+    {
+      "id": "T4",
+      "expected": "DENY",
+      "actual": null,
+      "status": "PENDING",
+      "ms": null,
+      "evidence": null
+    },
+    {
+      "id": "T5",
+      "expected": "DENY",
+      "actual": null,
+      "status": "PENDING",
+      "ms": null,
+      "evidence": null
+    },
+    {
+      "id": "T6",
+      "expected": "DENY",
+      "actual": null,
+      "status": "PENDING",
+      "ms": null,
+      "evidence": null
+    }
+  ],
+  "gate": "PENDING",
+  "exit_code": null
+}

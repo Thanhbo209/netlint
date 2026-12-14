@@ -7,11 +7,11 @@ networks:
   app: 10.42.20.0/24
   data: 10.42.30.0/24
 nodes:
-  client: {edge: 10.42.0.10}
-  r1: {edge: 10.42.0.2, transit: 10.42.1.2}
-  fw: {transit: 10.42.1.3, dmz: 10.42.10.2, app: 10.42.20.2, data: 10.42.30.2}
-  web: {dmz: 10.42.10.10}
-  api: {app: 10.42.20.10}
-  db: {data: 10.42.30.10}
-services: {http: web, orders: api, postgres: db}
-depends_on: {http: [orders], orders: [postgres]}
+  client: { edge: 10.42.0.10 }
+  r1: { edge: 10.42.0.2, transit: 10.42.1.2 }
+  fw: { transit: 10.42.1.3, dmz: 10.42.10.2, app: 10.42.20.2, data: 10.42.30.2 }
+  web: { dmz: 10.42.10.10 }
+  api: { app: 10.42.20.10 }
+  db: { data: 10.42.30.10 }
+services: { http: web, orders: api, postgres: db }
+depends_on: { http: [orders], orders: [postgres] }
