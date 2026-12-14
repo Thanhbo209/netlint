@@ -14,8 +14,6 @@ def keyed_diff(
 
     before = baseline.model_dump(mode="json")
     after = candidate.model_dump(mode="json")
-    print(before)
-    print(after)
     changes = []
 
     for section in ("routes", "attachments", "allow"):
@@ -45,6 +43,7 @@ def keyed_diff(
             )
 
     return changes
+
 
 if __name__ == "__main__":
     import json
