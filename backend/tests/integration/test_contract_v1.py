@@ -1,4 +1,6 @@
 import shutil
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import pytest
 from yaml.constructor import ConstructorError
@@ -47,12 +49,15 @@ def test_reader_rejects_duplicate_result_ids():
 
 
 @pytest.fixture
-def scenario_copy(tmp_path, monkeypatch):
+def scenario_copy(monkeypatch):
+    # Avoid sharing pytest's per-user temp directory across Windows sessions.
     relative = "contracts/v1/examples/S1"
-    scenario = shutil.copytree(yaml_loader.BACKEND_DIR / relative, tmp_path / relative)
-    monkeypatch.setattr(yaml_loader, "BACKEND_DIR", tmp_path)
-    monkeypatch.setattr(json_reader, "BACKEND_DIR", tmp_path)
-    return scenario
+    with TemporaryDirectory(prefix="netlint-") as directory:
+        root = Path(directory)
+        scenario = shutil.copytree(yaml_loader.BACKEND_DIR / relative, root / relative)
+        monkeypatch.setattr(yaml_loader, "BACKEND_DIR", root)
+        monkeypatch.setattr(json_reader, "BACKEND_DIR", root)
+        yield scenario
 
 
 def test_loader_rejects_duplicate_yaml_rule_ids(scenario_copy):
