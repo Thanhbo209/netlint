@@ -1,0 +1,3 @@
+# Keep HTML files local on Windows and case-sensitive filesystems.
+*.[hH][tT][mM][lL]
+*.[hH][tT][mM]
