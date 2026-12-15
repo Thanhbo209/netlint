@@ -14,6 +14,10 @@ RUN_TIMEOUT_SECONDS = 90
 RUNS_DIR = BACKEND_DIR / "runs"
 
 
+class RunnerExecutionError(RunnerError):
+    """The caller owns this new run directory and can publish an ERROR report."""
+
+
 def write_json_atomic(path: Path, data: dict) -> None:
     """Publish a complete UTF-8 JSON document on the same filesystem."""
     payload = json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
@@ -76,8 +80,6 @@ def execute_runner(
     """Return verified measurements, including FAIL rows. Leave the gate to the CLI."""
     # Revalidate mutable fields before using the run ID or launching a process.
     request = fixture.parse_manifest(request.model_dump_json())
-    if isinstance(command, (str, bytes)) or not command:
-        raise RunnerError("expected a nonempty runner argument list")
     directory = runs_dir.resolve() / request.run_id
     try:
         directory.mkdir(parents=True, exist_ok=False)
@@ -91,6 +93,10 @@ def execute_runner(
     returncode = None
     try:
         write_json_atomic(manifest, request.model_dump(mode="json"))
+        if isinstance(command, (str, bytes)) or not command:
+            raise RunnerError(
+                "missing runner command, supply --runner and its arguments"
+            )
         # Stream to disk so even a timeout leaves the runner's partial logs.
         with stdout.open("xb") as out, (directory / "stderr.log").open("xb") as err:
             process = subprocess.run(
@@ -119,8 +125,15 @@ def execute_runner(
         try:
             write_json_atomic(
                 directory / "error.json",
-                {"run_id": request.run_id, "returncode": returncode, "error": message},
+                {
+                    "run_id": request.run_id,
+                    "returncode": returncode,
+                    "error": message,
+                    "code": 2,
+                    "message": message,
+                    "field": "runner",
+                },
             )
         except OSError as storage_error:
             raise RunnerError(f"{message}. Cannot save error: {storage_error}") from exc
-        raise RunnerError(message) from exc
+        raise RunnerExecutionError(message) from exc

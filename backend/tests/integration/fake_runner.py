@@ -1,4 +1,4 @@
-"""Synthetic S1 subprocess for offline tests only. Performs no lab operations."""
+"""Synthetic Baseline and S1 subprocess for tests only. Performs no lab operations."""
 
 import argparse
 import json
@@ -30,7 +30,8 @@ def main():
     response["results"] = []
     for test_id in request["selected"]:
         expected = "ALLOW" if test_id in {"T1", "T2", "T3"} else "DENY"
-        actual = "DENY" if test_id == "T3" else expected
+        blocked = request["fixture"] == "S1" and test_id == "T3"
+        actual = "DENY" if blocked else expected
         log = f"{test_id}.log"
         (directory / log).write_text("synthetic probe", encoding="utf-8")
         evidence = log

@@ -8,7 +8,11 @@ from tempfile import TemporaryDirectory
 import pytest
 
 from app.integrations import execution
-from app.integrations.execution import execute_runner, write_json_atomic
+from app.integrations.execution import (
+    RunnerExecutionError,
+    execute_runner,
+    write_json_atomic,
+)
 from app.integrations.runner import RunnerError, RunnerFixture
 from app.parsers.yaml_loader import BACKEND_DIR
 
@@ -83,7 +87,7 @@ def test_full_run_returns_all_measurements_and_rejects_reuse(lab, runs):
 )
 def test_rejected_run_preserves_raw_logs_and_error(lab, diagnostic, runs, case, reason):
     (runs / "outside.log").write_text("unrelated", encoding="utf-8")
-    with pytest.raises(RunnerError, match=reason):
+    with pytest.raises(RunnerExecutionError, match=reason):
         execute_runner(lab, diagnostic, command=[*FAKE, case], runs_dir=runs)
     directory = runs / diagnostic.run_id
     error = read_json(directory / "error.json")

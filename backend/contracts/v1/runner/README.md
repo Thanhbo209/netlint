@@ -10,10 +10,29 @@ From `backend/`, print an S1 diagnostic request with a fresh run ID and the loca
 
 ```bash
 uv run python -m app.integrations.runner
-uv run python -m pytest -q tests/unit/test_manifest.py tests/integration/test_runner.py
+uv run python -m pytest -q tests/unit/test_manifest.py tests/integration/test_runner.py tests/integration/test_cli.py
 ```
 
 The integration tests launch a synthetic subprocess in a temporary directory. These commands do not start Docker or apply a network change. Synthetic results cannot establish lab acceptance.
+
+## December 15 lab handoff
+
+Run from `backend/` on the lab VM after `uv sync --locked`. Replace `/path/to/runner.py` with the Network Engineer's trusted script. Put `--runner` last because the CLI forwards all following arguments and appends `--manifest` itself.
+
+```bash
+uv run netlint validate --dir contracts/v1/examples/Baseline --runner python /path/to/runner.py
+uv run netlint validate --dir contracts/v1/examples/S1 --runner python /path/to/runner.py
+```
+
+1. **Baseline** uses S1's approved snapshot as both inputs. Confirm all six measurements and recovery before accepting exit 0.
+2. **S1** removes F3. Confirm T3 changes from ALLOW to DENY with the database listener ready, a working route and an increased drop counter. The expected full report is FAIL with exit 1. The service path DB → API → Web shows potential impact.
+3. **Recovery** must restore baseline access and recheck T3 as ALLOW. Review the reset log before continuing. An unverified reset or missing runner produces ERROR with exit 2. Run `uv run netlint validate` without a runner to exercise the missing-runner case safely.
+
+The CLI prints the full v1 report to stdout and saves it under `runs/<run_id>/validation-result.json`. Set `--run-id` to supply a unique label. By default the CLI generates a UUID. Both `--mode full` and `--mode auto` run T1 through T6 at this milestone. The static check covers contract validation. This milestone does not authorize deployment.
+
+For early integration, `uv run netlint validate --mode diagnostic --runner python /path/to/runner.py` runs only S1 T3. Exit 0 or 1 describes that single measurement, and exit 2 indicates an error. A diagnostic never writes a full report or decides the gate.
+
+Developer review covers [the CLI](../../../app/cli.py), [impact paths](../../../app/engines/impact.py), and [the execution adapter](../../../app/integrations/execution.py). Network review covers [Baseline](../examples/Baseline), [S1](../examples/S1), the live runner and its probe and reset logs. Both sides should compare the manifest SHA and fixture hashes.
 
 ## 1. Developer → Network
 
