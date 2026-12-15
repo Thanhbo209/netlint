@@ -44,6 +44,6 @@ Nhóm sẽ đánh giá liệu việc chọn phép thử theo phạm vi ảnh hư
 
 ## Tiến độ tại mốc D02
 
-Nhóm đã triển khai phần đọc và kiểm tra tham chiếu giữa năm tệp YAML, cùng chức năng so sánh cấu hình theo mã định danh. Với dữ liệu S1, Netlint xác định đúng một thay đổi là xóa F3 và giữ được thông tin luồng cũ từ API đến PostgreSQL qua TCP 5432. Cả 67 ca kiểm thử phần mềm hiện có đều đạt.
+Nhóm đã triển khai phần đọc và kiểm tra tham chiếu giữa năm tệp YAML, cùng chức năng so sánh cấu hình theo mã định danh. Với dữ liệu S1, Netlint xác định đúng một thay đổi là xóa F3 và giữ được thông tin luồng cũ từ API đến PostgreSQL qua TCP 5432. Bản D02 ban đầu đạt 67 ca kiểm thử. [Báo cáo rà soát hai ngày đầu](Review-D02.md) ghi kết quả sau khi bổ sung các ca kiểm thử và kiểm tra lab ngoại tuyến.
 
 Đồ thị phụ thuộc, phép thử TCP trong môi trường cô lập và phép đo so sánh hai chế độ thuộc các mốc tiếp theo. Hiện chưa có số liệu thực nghiệm về mức giảm thời gian hoặc tỷ lệ bỏ sót lỗi mạng.
