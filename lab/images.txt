@@ -1,2 +1,3 @@
-busybox:1.37.0-musl
-postgres:17-alpine
+# Dev N02: đối chiếu hai digest này với compose.yaml và cache trước khi chạy offline.
+busybox:1.37.0-musl@sha256:f6a95d611e0a8780fabdb2aec43e31275b2720dfefa3e41b16835bfc42454478
+postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67

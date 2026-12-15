@@ -1,15 +1,20 @@
 name: netlint-lab
 
+# Dev N02: dùng cùng digest BusyBox cho 5 node để khớp images.txt và cache offline.
+x-busybox: &busybox busybox:1.37.0-musl@sha256:f6a95d611e0a8780fabdb2aec43e31275b2720dfefa3e41b16835bfc42454478
+
 services:
   client:
-    image: busybox:1.37.0-musl
+    image: *busybox
     command: ["tail", "-f", "/dev/null"]
     networks:
       edge:
         ipv4_address: 10.42.0.10
 
   r1:
-    image: busybox:1.37.0-musl
+    image: *busybox
+    # Dev N02: tắt chuyển tiếp trên r1 và fw đến khi N03 thiết lập chính sách.
+    sysctls: {net.ipv4.ip_forward: "0"}
     command: ["tail", "-f", "/dev/null"]
     networks:
       edge:
@@ -18,7 +23,9 @@ services:
         ipv4_address: 10.42.1.2
 
   fw:
-    image: busybox:1.37.0-musl
+    image: *busybox
+    # Dev N02: fw có 4 interface nên cũng phải tắt chuyển tiếp như r1.
+    sysctls: {net.ipv4.ip_forward: "0"}
     command: ["tail", "-f", "/dev/null"]
     networks:
       transit:
@@ -29,32 +36,49 @@ services:
         ipv4_address: 10.42.20.2
       data:
         ipv4_address: 10.42.30.2
+
   web:
-    image: busybox:1.37.0-musl
+    image: *busybox
+    # Dev N02: -e dừng ngay nếu không tạo được tệp /health.
     command:
       - sh
-      - -c
+      - -ec
       - |
         mkdir -p /www
         echo web > /www/health
         exec httpd -f -p 80 -h /www
+    # Dev N02: --wait chỉ báo sẵn sàng khi Web trả đúng nội dung.
+    healthcheck:
+      test: ["CMD-SHELL", 'test "$$(wget -qO- http://127.0.0.1/health)" = web']
+      interval: 5s
+      timeout: 3s
+      retries: 10
     networks:
       dmz:
         ipv4_address: 10.42.10.10
+
   api:
-    image: busybox:1.37.0-musl
+    image: *busybox
+    # Dev N02: dừng khi tạo /health lỗi và kiểm tra đúng cổng 8000 của API.
     command:
       - sh
-      - -c
+      - -ec
       - |
         mkdir -p /www
         echo api > /www/health
         exec httpd -f -p 8000 -h /www
+    healthcheck:
+      test: ["CMD-SHELL", 'test "$$(wget -qO- http://127.0.0.1:8000/health)" = api']
+      interval: 5s
+      timeout: 3s
+      retries: 10
     networks:
       app:
         ipv4_address: 10.42.20.10
+
   db:
-    image: postgres:17-alpine
+    # Dev N02: cố định đúng PostgreSQL đã kiểm tra trong gói N02 amd64.
+    image: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
     entrypoint: ["/bin/sh", "-ec"]
     command:
       - |
@@ -70,6 +94,7 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
 networks:
   edge:
     driver: bridge
