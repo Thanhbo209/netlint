@@ -106,8 +106,18 @@ def diagnostic_exchange():
                 "expected": "ALLOW",
                 "actual": "DENY",
                 "status": "FAIL",
-                "ms": 1500,
-                "evidence": {"synthetic": True},
+                "ms": 1501.73,
+                "evidence": {
+                    "src": "10.42.20.10",
+                    "sport": 45231,
+                    "dst": "10.42.30.10",
+                    "port": 5432,
+                    "listener": "ready",
+                    "tcp": "timeout",
+                    "fw": "drop",
+                    "packets_before": 4,
+                    "packets_after": 6,
+                },
             }
         ],
     }
@@ -138,3 +148,72 @@ def test_network_reply_is_bound_to_request(diagnostic_exchange, change, reason):
     change(reply)
     with pytest.raises(RunnerError, match=reason):
         parse_network_response(fixture, request, json.dumps(reply))
+
+
+@pytest.mark.parametrize(
+    "field, value",
+    [
+        ("src", "10.42.10.10"),  # T4 also targets the same DB and port.
+        ("dst", "10.42.20.10"),
+        ("src", 170529802),
+        ("sport", 0),
+        ("sport", 65536),
+        ("sport", True),
+        ("port", 8000),
+        ("port", "5432"),
+        ("port", 5432.0),
+        ("listener", "down"),
+        ("tcp", "connected"),
+        ("fw", "accept"),
+        ("packets_before", -1),
+        ("packets_before", False),
+        ("packets_after", 4),
+        ("packets_after", 3),
+        ("packets_after", 6.0),
+        ("packets_after", "6"),
+        ("unknown", True),
+    ],
+)
+def test_reject_invalid_deny_evidence(diagnostic_exchange, field, value):
+    fixture, request, reply = diagnostic_exchange
+    reply["results"][0]["evidence"][field] = value
+    with pytest.raises(RunnerError, match="T3:"):
+        parse_network_response(fixture, request, json.dumps(reply))
+
+
+@pytest.mark.parametrize("missing", ["listener", "sport", "tcp", "fw", "packets_after"])
+def test_missing_inline_fields_are_errors(diagnostic_exchange, missing):
+    fixture, request, reply = diagnostic_exchange
+    del reply["results"][0]["evidence"][missing]
+    with pytest.raises(RunnerError, match=missing):
+        parse_network_response(fixture, request, json.dumps(reply))
+
+
+def test_n03_requires_inline_evidence(diagnostic_exchange):
+    fixture, request, reply = diagnostic_exchange
+    reply["results"][0]["evidence"] = "T3.log"
+    with pytest.raises(RunnerError, match="invalid N03 evidence"):
+        parse_network_response(fixture, request, json.dumps(reply))
+
+
+def test_unreachable_requires_a_different_evidence_contract(diagnostic_exchange):
+    fixture, request, reply = diagnostic_exchange
+    reply["results"][0]["actual"] = "UNREACHABLE"
+    with pytest.raises(RunnerError, match="unsupported"):
+        parse_network_response(fixture, request, json.dumps(reply))
+
+
+def test_allow_requires_a_connection_and_an_increased_accept_counter(
+    diagnostic_exchange,
+):
+    fixture, request, reply = diagnostic_exchange
+    row = reply["results"][0]
+    row.update(actual="ALLOW", status="PASS", ms=0.2)
+    with pytest.raises(RunnerError, match="contradict ALLOW"):
+        parse_network_response(fixture, request, json.dumps(reply))
+    row["evidence"].update(tcp="connected", fw="accept", packets_after=4)
+    with pytest.raises(RunnerError, match="counter"):
+        parse_network_response(fixture, request, json.dumps(reply))
+    row["evidence"]["packets_after"] = 5
+    parsed = parse_network_response(fixture, request, json.dumps(reply))
+    assert parsed.results[0].status == "PASS"

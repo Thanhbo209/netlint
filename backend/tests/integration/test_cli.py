@@ -149,6 +149,55 @@ def test_n03_passes_one_json_argument_and_preserves_the_local_request(runs):
     assert not (directory / "network-response.json").exists()
 
 
+def test_n03_stale_counter_preserves_raw_log_but_rejects_reply(runs):
+    reply = {
+        "version": "1.0",
+        "run_id": "offline",
+        "revision": "c1",
+        "results": [
+            {
+                "id": "T3",
+                "expected": "ALLOW",
+                "actual": "DENY",
+                "status": "FAIL",
+                "ms": 1501.73,
+                "evidence": {
+                    "src": "10.42.20.10",
+                    "sport": 45231,
+                    "dst": "10.42.30.10",
+                    "port": 5432,
+                    "listener": "ready",
+                    "tcp": "timeout",
+                    "fw": "drop",
+                    "packets_before": 8,
+                    "packets_after": 8,
+                },
+            }
+        ],
+    }
+    process = validate(
+        runs,
+        "--mode",
+        "diagnostic",
+        "--runner-protocol",
+        "n03",
+        "--runner",
+        sys.executable,
+        "-c",
+        "import sys; print(sys.argv[1])",
+        json.dumps(reply),
+        case=None,
+    )
+    assert process.returncode == 2
+    directory = runs / "offline"
+    error = json.loads((directory / "error.json").read_text(encoding="utf-8"))
+    assert error["returncode"] == 0
+    assert "T3: firewall packet counter did not increase" in error["message"]
+    assert json.loads((directory / "stdout.log").read_text(encoding="utf-8")) == reply
+    assert not (directory / "network-response.json").exists()
+    assert not (directory / "response.json").exists()
+
+
 @pytest.mark.skipif(
     not (BACKEND_DIR.parent / "lab/runner.py").is_file(),
     reason="N03 runner absent from this checkout",
@@ -158,24 +207,27 @@ def test_n03_passes_one_json_argument_and_preserves_the_local_request(runs):
     [("Baseline", "full", 6), ("S1", "full", 6), ("S1", "diagnostic", 1)],
 )
 def test_cli_invokes_n03_main_without_opening_the_lab(runs, fixture, mode, count):
-    # Exercise the actual parser and stdout writer. Replace only the lab access
-    # and measurement functions in this isolated child.
+    # Let N03 construct the evidence through its real probe function. Only the
+    # lab and the sequence of measurements are simulated in this child.
     offline = """
-import contextlib, sys
-from unittest.mock import patch
+import contextlib, json, sys
+from unittest.mock import Mock, patch
 sys.path.insert(0, sys.argv.pop(1))
 import runner
 
 def measure(lab, request):
     rows = []
     for tid in request["selected"]:
-        expected = "ALLOW" if tid in ("T1", "T2", "T3") else "DENY"
-        blocked = request["revision"] == "c1" and tid == "T3"
-        rows.append(dict(id=tid, expected=expected, actual="DENY" if blocked else expected,
-                         status="FAIL" if blocked else "PASS", ms=10, evidence={"synthetic": True}))
+        blocked = tid in ("T4", "T5", "T6") or (request["revision"] == "c1" and tid == "T3")
+        action = "drop" if blocked else "accept"
+        lab.counter.side_effect = [(2, action), (4, action)]
+        outcome, ms = ("timeout", 1501.73) if blocked else ("connected", 0.2)
+        lab.run.return_value = json.dumps([outcome, ms, 45231])
+        rows.append(runner.probe(lab, tid))
     return rows
 
-with patch.object(runner, "open_lab", return_value=contextlib.nullcontext()), \\
+lab = Mock(docs=runner.fixture())
+with patch.object(runner, "open_lab", return_value=contextlib.nullcontext(lab)), \\
      patch.object(runner, "execute", measure):
     sys.exit(runner.main(sys.argv[1:]))
 """
@@ -207,6 +259,7 @@ with patch.object(runner, "open_lab", return_value=contextlib.nullcontext()), \\
         ["T3"] if fixture == "S1" else []
     )
     assert process.returncode == 2
+    assert "probe evidence validated" in error["message"]
     assert "reset unverified" in error["message"]
     assert not (directory / "response.json").exists()
     if mode == "full":

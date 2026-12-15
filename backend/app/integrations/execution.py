@@ -136,9 +136,7 @@ def execute_runner(
                 network_reply.model_dump(mode="json"),
             )
             # A successful measurement process alone cannot establish recovery.
-            raise RunnerError(
-                "N03 measurements received, probe evidence and baseline reset unverified"
-            )
+            raise RunnerError("N03 probe evidence validated, baseline reset unverified")
         response = fixture.parse_response(
             request,
             returncode=returncode,

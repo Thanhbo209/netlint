@@ -27,7 +27,16 @@ uv run netlint validate --mode diagnostic --runner-protocol n03 --runner python3
 
 The CLI preserves the complete Developer manifest in `request.json`. It sends the contents of `network-request.json` as one compact JSON argument. Baseline maps to S1 revision `b1`, and the S1 candidate maps to `c1`. The runner receives the selected revision's SHA-256. The Git SHA and full fixture hashes remain local.
 
-**Checkpoint 2 verifies the handoff only.** The CLI records the runner's stdout and stderr, checks the response identity and ordered measurements, and saves the accepted payload in `network-response.json`. N03 returns its probe evidence inline and writes recovery records to stderr. Until those records are verified, the CLI exits 2 even when the runner exits 0. The runner exit is recorded separately in `error.json`. Diagnostics never write a gate.
+**Checkpoint 3 verifies inline probe evidence.** Each row must match the selected probe's policy, source and destination IPv4 addresses, and TCP destination port. The source port is assigned at runtime and must be in the range 1–65535. Both outcomes require a ready listener and an increasing firewall packet counter.
+
+| Observed result | TCP outcome | Firewall action |
+| --- | --- | --- |
+| ALLOW | `connected` | `accept` |
+| DENY | `timeout` | `drop` |
+
+For example, T3 can have valid DENY evidence and still be a measured FAIL because P3 expects ALLOW. Socket scheduling can push the measured duration slightly past 1,500 ms. Elapsed time alone cannot establish DENY.
+
+The CLI saves `network-response.json` only after every row passes these checks. Invalid evidence leaves the raw logs and `error.json` for review. N03 writes recovery records to stderr. Until recovery verification is implemented, the CLI exits 2 even when the runner exits 0. The runner exit is recorded separately in `error.json`. Diagnostics never write a gate.
 
 ## Full validation acceptance criteria
 

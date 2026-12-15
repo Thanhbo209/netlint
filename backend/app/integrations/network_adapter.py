@@ -1,13 +1,32 @@
-"""Translate Developer requests and check the N03 runner's response envelope."""
+"""Translate Developer requests and validate N03 measurements against the contract."""
 
 import json
+from typing import Annotated, Literal
+
+from pydantic import Field, ValidationError
 
 from app.integrations.runner import RunnerError, RunnerFixture
 from app.parsers.json_reader import parse_json_object
 from app.parsers.yaml_loader import BACKEND_DIR, load_documents_with_hashes
-from app.schemas.contract import Document, Id
+from app.schemas.contract import Address, Contract, ContractModel, Document, Id, Port
 from app.schemas.manifest import RunnerManifest
 from app.schemas.result import ProbeResult, RunId
+
+PacketCount = Annotated[int, Field(strict=True, ge=0)]
+
+
+class NetworkEvidence(ContractModel):
+    """Inline evidence emitted by N03 for a single TCP measurement."""
+
+    src: Address
+    sport: Port
+    dst: Address
+    port: Port
+    listener: Literal["ready"]
+    tcp: Literal["connected", "timeout"]
+    fw: Literal["accept", "drop"]
+    packets_before: PacketCount
+    packets_after: PacketCount
 
 
 class NetworkResponse(Document):
@@ -45,10 +64,45 @@ def build_network_manifest(fixture: RunnerFixture, request: RunnerManifest) -> s
     return json.dumps(payload, separators=(",", ":"))
 
 
+def check_network_measurement(contract: Contract, row: ProbeResult) -> None:
+    """Check one probe independently of the stage that produced it."""
+    probe = contract.test_cases.tests.get(row.id)
+    if probe is None:
+        raise RunnerError(f"{row.id}: unknown N03 probe")
+    flow = contract.policies.flows[probe.policy]
+    if row.expected != flow.expect:
+        raise RunnerError(f"{row.id}: N03 expected does not match {probe.policy}")
+    if row.status not in {"PASS", "FAIL"} or row.actual not in {"ALLOW", "DENY"}:
+        raise RunnerError(f"{row.id}: incomplete or unsupported N03 measurement")
+
+    try:
+        evidence = NetworkEvidence.model_validate(row.evidence)
+    except ValidationError as exc:
+        raise RunnerError(f"{row.id}: invalid N03 evidence: {exc}") from exc
+
+    # The S1 endpoints each have one interface. The source port is ephemeral.
+    nodes = contract.topology.nodes
+    if list(nodes[flow.src].values()) != [evidence.src]:
+        raise RunnerError(f"{row.id}: evidence src does not match {flow.src}")
+    if list(nodes[flow.dst].values()) != [evidence.dst]:
+        raise RunnerError(f"{row.id}: evidence dst does not match {flow.dst}")
+    if evidence.port != flow.port:
+        raise RunnerError(f"{row.id}: evidence port does not match {probe.policy}")
+
+    # Compare with actual behavior so a confirmed policy violation remains FAIL.
+    required = ("connected", "accept") if row.actual == "ALLOW" else ("timeout", "drop")
+    if (evidence.tcp, evidence.fw) != required:
+        raise RunnerError(
+            f"{row.id}: TCP and firewall evidence contradict {row.actual}"
+        )
+    if evidence.packets_after <= evidence.packets_before:
+        raise RunnerError(f"{row.id}: firewall packet counter did not increase")
+
+
 def parse_network_response(
     fixture: RunnerFixture, request: RunnerManifest, stdout: str
 ) -> NetworkResponse:
-    """Bind the reply to this request without asserting evidence or reset validity."""
+    """Bind the reply to this request and verify each probe's inline evidence."""
     try:
         reply = NetworkResponse.model_validate(parse_json_object(stdout, "N03 stdout"))
     except (TypeError, ValueError) as exc:
@@ -59,11 +113,6 @@ def parse_network_response(
             raise RunnerError(f"N03 {field} does not match request")
     if [row.id for row in reply.results] != request.selected:
         raise RunnerError("N03 results must match selected IDs in order")
-    contract = fixture.contract
     for row in reply.results:
-        policy = contract.test_cases.tests[row.id].policy
-        if row.expected != contract.policies.flows[policy].expect:
-            raise RunnerError(f"{row.id}: N03 expected does not match {policy}")
-        if row.status not in {"PASS", "FAIL"}:
-            raise RunnerError(f"{row.id}: incomplete N03 measurement")
+        check_network_measurement(fixture.contract, row)
     return reply
