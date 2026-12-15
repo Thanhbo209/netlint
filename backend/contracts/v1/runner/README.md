@@ -13,7 +13,31 @@ uv run python -m app.integrations.runner
 uv run python -m pytest -q tests/unit/test_manifest.py tests/unit/test_network_adapter.py tests/unit/test_network_recovery.py tests/integration/test_runner.py tests/integration/test_network_manifest.py tests/integration/test_cli.py
 ```
 
-The integration tests launch a synthetic subprocess in a temporary directory. These commands do not start Docker or apply a network change. Synthetic results cannot establish lab acceptance.
+### Checkpoint 5 · Offline end-to-end tests
+
+The Developer tests start the CLI and run the actual N03 entry point in a child process. The [offline lab substitute](../../../tests/integration/offline_n03.py) simulates TCP and firewall observations from the fixture and blocks external lab commands. The N03 parser, measurement logic, reset sequence and output formatting run unchanged. Test reports stay in temporary directories. Synthetic results cannot establish live lab acceptance.
+
+By default, the tests use the checkout's `lab/runner.py`. On a Developer branch without N03, the runner-dependent cases skip unless you select a trusted local Git revision. From `backend/` in PowerShell, run the focused checks against the merged version with
+
+```powershell
+$env:NETLINT_TEST_N03_REF = "14544c6"
+try {
+    uv run python -m pytest -q tests/integration/test_network_manifest.py tests/integration/test_cli.py -k n03
+} finally {
+    Remove-Item Env:NETLINT_TEST_N03_REF
+}
+```
+
+The test fixture extracts the selected revision's lab and S1 inputs into a temporary directory without switching branches. An explicit revision that lacks the runner fails the tests.
+
+| Offline case | Expected CLI outcome |
+| --- | --- |
+| Baseline | PASS (0), all six probes verified |
+| S1 | FAIL (1), F3 traced to T3 and downstream services, all six reset probes pass |
+| T3 diagnostic | Exit 1 for T3 alone, full reset, no gate |
+| Unavailable baseline listener | ERROR (2) before the candidate runs |
+| Unchanged T3 counter | ERROR (2) even after successful recovery |
+| Failed recovery path or T3 still blocked after reset | ERROR (2), raw logs retained, no verified response |
 
 ## N03 runner connection
 
