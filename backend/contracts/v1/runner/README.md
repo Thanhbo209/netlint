@@ -10,10 +10,10 @@ From `backend/`, print an S1 diagnostic request with a fresh run ID and the loca
 
 ```bash
 uv run python -m app.integrations.runner
-uv run python -m pytest -q tests/unit/test_manifest.py
+uv run python -m pytest -q tests/unit/test_manifest.py tests/integration/test_runner.py
 ```
 
-These commands do not start Docker or apply a network change.
+The integration tests launch a synthetic subprocess in a temporary directory. These commands do not start Docker or apply a network change. Synthetic results cannot establish lab acceptance.
 
 ## 1. Developer → Network
 
@@ -31,7 +31,7 @@ request = fixture.build_manifest(mode="diagnostic", selected=["T3"])
 request_json = request.model_dump_json(indent=2)
 ```
 
-For the upcoming CLI integration, write UTF-8 JSON to a new `runs/<run_id>/request.json`. Pass the path as a separate `--manifest` argument. Never overwrite an existing run. The run budget is 90 seconds including recovery.
+The [execution adapter](../../../app/integrations/execution.py) creates `backend/runs/<run_id>/request.json` in UTF-8 and appends `--manifest` and the absolute path as separate arguments. It rejects an existing run ID. The runner has 90 seconds including recovery. Reserve time to restore and verify the baseline before the deadline. A forced timeout leaves recovery unverified.
 
 | Field | Rule |
 | --- | --- |
@@ -53,13 +53,20 @@ Write exactly one UTF-8 JSON object to stdout for a completed run. Send logs to 
 - Restore the baseline even when a probe fails. Verify recovery before reporting `reset.verified = true` and include a nonblank `reset.evidence` log reference. For S1, recheck that T3 is allowed after restoration.
 - Exit 0 when all selected measurements and recovery completed, including a measured FAIL. Exit 2 for invalid input, infrastructure failure or unverified recovery. Keep failure logs even when a complete response is unavailable.
 
+Write nonempty evidence files under the directory containing `request.json` before exiting. Use paths relative to that directory for `reset.evidence` and each probe's `evidence` string or `evidence.log` field. For an actual DENY, supply the object form from the example with `listener_ready: true`, `route_ok: true` and a positive integer `drop_delta`. The adapter checks these fields and file presence. The Network Engineer remains responsible for the measurements and reset verification recorded in those files.
+
 ## 3. Developer checks the reply
 
+Pass a trusted executable and fixed arguments from the local lab configuration. The Network Engineer supplies the live command. The caller can use the fixture and request from section 1.
+
 ```python
-reply = fixture.parse_response(request, returncode=process.returncode, stdout=process.stdout)
+from app.integrations.execution import execute_runner
+
+def run_diagnostic(runner_argv: list[str]):
+    return execute_runner(fixture, request, command=runner_argv)
 ```
 
-The adapter raises `RunnerError` on any nonzero process exit or untrusted reply. It checks the declared evidence fields and reset flag. The live integration must also retain and verify the underlying evidence. The adapter does not invoke the runner or authorize deployment.
+The adapter streams raw output to `stdout.log` and `stderr.log`. It uses `fixture.parse_response` to check the process exit, identity, measurements and reset. It publishes `response.json` atomically after checking evidence. On execution or validation failure it saves `error.json` with the run ID, process return code when available and error message, then raises `RunnerError`. The adapter reserves these filenames and `request.json` for its own use. The entire local run directory is ignored by Git.
 
 | Runner outcome | CLI responsibility |
 | --- | --- |
