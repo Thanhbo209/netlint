@@ -37,6 +37,15 @@ class NetworkResponse(Document):
     results: list[ProbeResult]
 
 
+class NetworkRecovery(ContractModel):
+    """Developer verification of the final baseline state in this run's stderr."""
+
+    run_id: RunId
+    stage: Literal["baseline", "reset"]
+    evidence: Literal["stderr.log"] = "stderr.log"
+    results: list[ProbeResult]
+
+
 def build_network_manifest(fixture: RunnerFixture, request: RunnerManifest) -> str:
     """Return one JSON argument without modifying the full local request."""
     # Recheck identity and selection before dropping fields N03 cannot accept.
@@ -116,3 +125,52 @@ def parse_network_response(
     for row in reply.results:
         check_network_measurement(fixture.contract, row)
     return reply
+
+
+def verify_network_recovery(
+    contract: Contract, reply: NetworkResponse, stderr: str
+) -> NetworkRecovery:
+    """Verify N03's ordered stage logs against the already checked stdout reply."""
+    if reply.revision not in {"b1", "c1"}:
+        raise RunnerError(f"Unsupported N03 revision: {reply.revision}")
+    measured = "candidate" if reply.revision == "c1" else "baseline"
+    final = "reset" if reply.revision == "c1" else "baseline"
+    stdout_rows = {row.id: row for row in reply.results}
+    tests = contract.test_cases.tests
+    expected = [("baseline", tid) for tid in tests]
+    if reply.revision == "c1":
+        expected.extend(("candidate", tid) for tid in stdout_rows)
+        expected.extend(("reset", tid) for tid in tests)
+    pending = iter(expected)
+
+    # Route checks and other human-readable diagnostics share this stream.
+    recovered = []
+    for line in stderr.splitlines():
+        parts = line.split(maxsplit=1)
+        if not parts or parts[0] not in {"baseline", "candidate", "reset"}:
+            continue
+        stage = parts[0]
+        if len(parts) != 2:
+            raise RunnerError(f"N03 {stage}: missing measurement")
+        try:
+            row = ProbeResult.model_validate(parse_json_object(parts[1], stage))
+            check_network_measurement(contract, row)
+        except (TypeError, ValueError) as exc:
+            raise RunnerError(f"N03 {stage}: {exc}") from exc
+        target = next(pending, None)
+        if target is None:
+            raise RunnerError(f"N03 unexpected extra {stage} {row.id}")
+        if target != (stage, row.id):
+            raise RunnerError(
+                f"N03 expected {target[0]} {target[1]}, got {stage} {row.id}"
+            )
+        if stage != "candidate" and row.status != "PASS":
+            raise RunnerError(f"N03 {stage}: {row.id} failed baseline policy")
+        if stage == measured and row.id in stdout_rows and stdout_rows[row.id] != row:
+            raise RunnerError(f"N03 {measured}: {row.id} differs from stdout")
+        if stage == final:
+            recovered.append(row)
+
+    if missing := next(pending, None):
+        raise RunnerError(f"N03 missing {missing[0]} {missing[1]}")
+    return NetworkRecovery(run_id=reply.run_id, stage=final, results=recovered)

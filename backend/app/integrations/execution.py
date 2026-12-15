@@ -12,10 +12,11 @@ from yaml import YAMLError
 from app.integrations.network_adapter import (
     build_network_manifest,
     parse_network_response,
+    verify_network_recovery,
 )
 from app.integrations.runner import RunnerError, RunnerFixture
 from app.parsers.yaml_loader import BACKEND_DIR
-from app.schemas.manifest import RunnerManifest, RunnerResponse
+from app.schemas.manifest import ResetEvidence, RunnerManifest, RunnerResponse
 
 RUN_TIMEOUT_SECONDS = 90
 RUNS_DIR = BACKEND_DIR / "runs"
@@ -135,14 +136,31 @@ def execute_runner(
                 directory / "network-response.json",
                 network_reply.model_dump(mode="json"),
             )
-            # A successful measurement process alone cannot establish recovery.
-            raise RunnerError("N03 probe evidence validated, baseline reset unverified")
-        response = fixture.parse_response(
-            request,
-            returncode=returncode,
-            stdout=output,
-        )
-        _check_evidence(directory, response)
+            recovery = verify_network_recovery(
+                fixture.contract,
+                network_reply,
+                (directory / "stderr.log").read_text(encoding="utf-8"),
+            )
+            write_json_atomic(
+                directory / "recovery.json", recovery.model_dump(mode="json")
+            )
+            # N03 supplies only the wire identity above. The Developer adapter
+            # adds local checkout metadata to the normalized v1 response.
+            response = RunnerResponse(
+                **network_reply.model_dump(),
+                fixture=request.fixture,
+                sha=request.sha,
+                fixture_sha256=request.fixture_sha256,
+                reset=ResetEvidence(verified=True, evidence="recovery.json"),
+            )
+            response.check_request(request, fixture.contract)
+        else:
+            response = fixture.parse_response(
+                request,
+                returncode=returncode,
+                stdout=output,
+            )
+            _check_evidence(directory, response)
         write_json_atomic(directory / "response.json", response.model_dump(mode="json"))
         return response
     except (

@@ -207,28 +207,26 @@ def test_n03_stale_counter_preserves_raw_log_but_rejects_reply(runs):
     [("Baseline", "full", 6), ("S1", "full", 6), ("S1", "diagnostic", 1)],
 )
 def test_cli_invokes_n03_main_without_opening_the_lab(runs, fixture, mode, count):
-    # Let N03 construct the evidence through its real probe function. Only the
-    # lab and the sequence of measurements are simulated in this child.
+    # Run N03's actual stage sequence, stdout writer and stderr logger using
+    # simulated TCP outcomes and a mock lab in this isolated child.
     offline = """
 import contextlib, json, sys
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 sys.path.insert(0, sys.argv.pop(1))
 import runner
 
-def measure(lab, request):
-    rows = []
-    for tid in request["selected"]:
-        blocked = tid in ("T4", "T5", "T6") or (request["revision"] == "c1" and tid == "T3")
-        action = "drop" if blocked else "accept"
-        lab.counter.side_effect = [(2, action), (4, action)]
-        outcome, ms = ("timeout", 1501.73) if blocked else ("connected", 0.2)
-        lab.run.return_value = json.dumps([outcome, ms, 45231])
-        rows.append(runner.probe(lab, tid))
-    return rows
+real_probe = runner.probe
+def probe(lab, tid):
+    blocked = tid in ("T4", "T5", "T6") or (lab.apply.call_args == call("c1") and tid == "T3")
+    action = "drop" if blocked else "accept"
+    lab.counter.side_effect = [(2, action), (4, action)]
+    outcome, ms = ("timeout", 1501.73) if blocked else ("connected", 0.2)
+    lab.run.return_value = json.dumps([outcome, ms, 45231])
+    return real_probe(lab, tid)
 
 lab = Mock(docs=runner.fixture())
 with patch.object(runner, "open_lab", return_value=contextlib.nullcontext(lab)), \\
-     patch.object(runner, "execute", measure):
+     patch.object(runner, "probe", probe):
     sys.exit(runner.main(sys.argv[1:]))
 """
     process = validate(
@@ -248,8 +246,8 @@ with patch.object(runner, "open_lab", return_value=contextlib.nullcontext(lab)),
         case=None,
     )
     directory = runs / "offline"
-    error = json.loads((directory / "error.json").read_text(encoding="utf-8"))
-    assert error["returncode"] == 0, error
+    assert process.returncode == (1 if fixture == "S1" else 0), process.stderr
+    assert not (directory / "error.json").exists()
     reply = json.loads(
         (directory / "network-response.json").read_text(encoding="utf-8")
     )
@@ -258,11 +256,20 @@ with patch.object(runner, "open_lab", return_value=contextlib.nullcontext(lab)),
     assert [row["id"] for row in reply["results"] if row["status"] == "FAIL"] == (
         ["T3"] if fixture == "S1" else []
     )
-    assert process.returncode == 2
-    assert "probe evidence validated" in error["message"]
-    assert "reset unverified" in error["message"]
-    assert not (directory / "response.json").exists()
+    assert "sha" not in reply and "reset" not in reply
+    verified = json.loads((directory / "response.json").read_text(encoding="utf-8"))
+    assert verified["reset"] == {"verified": True, "evidence": "recovery.json"}
+    assert verified["results"] == reply["results"]
+    recovery = json.loads((directory / "recovery.json").read_text(encoding="utf-8"))
+    assert recovery["stage"] == ("reset" if fixture == "S1" else "baseline")
+    assert recovery["run_id"] == reply["run_id"]
+    assert len(recovery["results"]) == 6
+    assert all(row["status"] == "PASS" for row in recovery["results"])
+    assert recovery["results"][2]["actual"] == "ALLOW"
     if mode == "full":
-        assert read_report(runs, process, fixture).gate == "ERROR"
+        assert read_report(runs, process, fixture).gate == (
+            "FAIL" if fixture == "S1" else "PASS"
+        )
     else:
+        assert json.loads(process.stdout) == verified
         assert not (directory / "validation-result.json").exists()

@@ -10,7 +10,7 @@ From `backend/`, print an S1 diagnostic request with a fresh run ID and the loca
 
 ```bash
 uv run python -m app.integrations.runner
-uv run python -m pytest -q tests/unit/test_manifest.py tests/unit/test_network_adapter.py tests/integration/test_runner.py tests/integration/test_network_manifest.py tests/integration/test_cli.py
+uv run python -m pytest -q tests/unit/test_manifest.py tests/unit/test_network_adapter.py tests/unit/test_network_recovery.py tests/integration/test_runner.py tests/integration/test_network_manifest.py tests/integration/test_cli.py
 ```
 
 The integration tests launch a synthetic subprocess in a temporary directory. These commands do not start Docker or apply a network change. Synthetic results cannot establish lab acceptance.
@@ -36,7 +36,21 @@ The CLI preserves the complete Developer manifest in `request.json`. It sends th
 
 For example, T3 can have valid DENY evidence and still be a measured FAIL because P3 expects ALLOW. Socket scheduling can push the measured duration slightly past 1,500 ms. Elapsed time alone cannot establish DENY.
 
-The CLI saves `network-response.json` only after every row passes these checks. Invalid evidence leaves the raw logs and `error.json` for review. N03 writes recovery records to stderr. Until recovery verification is implemented, the CLI exits 2 even when the runner exits 0. The runner exit is recorded separately in `error.json`. Diagnostics never write a gate.
+The CLI saves `network-response.json` after every stdout row passes these checks. This file preserves the fields returned by N03. The original process output remains in `stdout.log` and `stderr.log`.
+
+### Checkpoint 4 · Verify the final baseline
+
+The Developer adapter reads the stage records in the same process's `stderr.log`. Every baseline and reset probe must pass with valid evidence. The measurements reported on stdout must match their corresponding logged rows, including elapsed time and packet counters.
+
+| Request | Required stage order | Final evidence |
+| --- | --- | --- |
+| Baseline `b1` | Six baseline probes | The baseline itself, since no candidate was applied |
+| S1 `c1` | Six baseline probes, selected candidate probes, six reset probes | The reset probes, including T3 restored to ALLOW |
+| S1 T3 diagnostic | Six baseline probes, candidate T3, six reset probes | The full reset, with no deployment gate |
+
+On success, `recovery.json` records the run ID, final stage, log reference and six passing measurements. The CLI then writes a normalized `response.json`. Its fixture name, Git SHA and fixture hashes come from the local request. The adapter sets `reset.verified` after confirming the final baseline state. The `stage` in `recovery.json` distinguishes a baseline-only run from a reset after a candidate.
+
+Missing, repeated, out-of-order, inconsistent or failed recovery measurements produce ERROR (2), even if the candidate had a confirmed violation or the runner exited 0. The raw logs and `error.json` remain available for review. An unverified run cannot publish a successful response. For verified T3 diagnostics the exit code describes T3 alone, and the CLI omits `validation-result.json`.
 
 ## Full validation acceptance criteria
 
