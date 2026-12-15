@@ -1,3 +1,4 @@
+from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
@@ -60,9 +61,8 @@ class UniqueKeySafeLoader(yaml.SafeLoader):
         return mapping
 
 
-def _parse_yaml_file(yaml_file: Path) -> dict[str, Any]:
-    with open(yaml_file, "r", encoding="utf-8") as stream:
-        data = yaml.load(stream, Loader=UniqueKeySafeLoader)
+def _parse_yaml(text: str, yaml_file: Path) -> dict[str, Any]:
+    data = yaml.load(text, Loader=UniqueKeySafeLoader)
 
     if data is None:
         raise ValueError(f"YAML file is empty: {yaml_file}")
@@ -81,6 +81,14 @@ def yaml_loader(scenario: str) -> dict[str, Any]:
 
 
 def load_documents(directory: Path) -> dict[str, Any]:
+    documents, _ = load_documents_with_hashes(directory)
+    return documents
+
+
+def load_documents_with_hashes(
+    directory: Path,
+) -> tuple[dict[str, Any], dict[str, str]]:
+    """Hash the same UTF-8 text we parse, with LF endings on Windows and Linux."""
     # Dev D01: v1 có đúng 5 YAML. Báo cả tệp thiếu và tên dư do gõ nhầm.
     present_files = {
         p.name for p in directory.iterdir() if p.suffix.lower() in {".yaml", ".yml"}
@@ -92,10 +100,14 @@ def load_documents(directory: Path) -> dict[str, Any]:
     if extra:
         raise ValueError(f"Unexpected contract files: {', '.join(extra)}")
 
-    return {
-        Path(name).stem: _parse_yaml_file(scenario_file(directory, name))
-        for name in sorted(REQUIRED_FILES)
-    }
+    documents = {}
+    hashes = {}
+    for name in sorted(REQUIRED_FILES):
+        path = scenario_file(directory, name)
+        text = path.read_text(encoding="utf-8")
+        documents[Path(name).stem] = _parse_yaml(text, path)
+        hashes[name] = sha256(text.encode("utf-8")).hexdigest()
+    return documents, hashes
 
 
 if __name__ == "__main__":
