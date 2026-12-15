@@ -1,6 +1,6 @@
 # Netlint · Báo cáo rà soát ngày 1 và ngày 2
 
-**15/12/2026 · Nhánh `dev` · Bản gốc `ca2291b` · Phạm vi 13–14/12 theo [roadmap](Netlint_Roadmap.html)**
+**15/12/2026 · Nhánh `dev` · Bản gốc `ca2291b` · Phạm vi 13–14/12 theo [lộ trình](../../README.md#roadmap)**
 
 <!-- # Dev D01: nhóm đã xác nhận sáu tệp S1. Theo dõi biên nhận đăng ký riêng ở mục 5. -->
 **Kết luận kỹ thuật** — Đã sửa lỗi lặp ID trong `selected` nêu ở Review-D01, kiểm tra lại sáu tệp S1, chạy **113/113 test đạt** và dựng lại lab ngoại tuyến thành công **2/2 vòng trên bản cuối**. Nhóm đã thống nhất sáu tệp của hợp đồng v1. Phần kỹ thuật D01–D02 và N01–N02 đã đạt.
@@ -82,4 +82,4 @@ python3 verify.py
 2. **Trưởng nhóm** đối chiếu biên nhận đăng ký Bảng A, Nhóm 2 và quyền vào cổng. Chưa thấy bằng chứng trong tài liệu đã kiểm tra. Nếu chưa có xác nhận, ghi lại trở ngại và liên hệ BTC theo roadmap. Không có thao tác đăng ký, gửi thư hoặc nộp hồ sơ trong lần rà soát này.
 
 <!-- # Dev D02: giữ mốc đối chiếu cố định khi đưa báo cáo vào Git. -->
-Mã `ca2291b` là bản dùng để đối chiếu ban đầu trên nhánh `dev`. [Lịch sáu ngày](Netlint_Roadmap_6_ngay.html) theo dõi phần việc tiếp theo đến hạn nộp 21/12/2026.
+Mã `ca2291b` là bản dùng để đối chiếu ban đầu trên nhánh `dev`. Kế hoạch sáu ngày từ 15–20/12/2026 dành cho các công việc tiếp theo trước hạn nộp 21/12/2026.

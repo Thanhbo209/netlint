@@ -13,7 +13,7 @@
   <a href="#quick-start"><strong>Run the demo</strong></a> ·
   <a href="lab/README.md">Network lab</a> ·
   <a href="backend/docs/Netlint_Project_Description.md">Project brief</a> ·
-  <a href="backend/docs/Netlint_Roadmap.html">Roadmap</a>
+  <a href="#roadmap">Roadmap</a>
 </p>
 
 <p align="center">
@@ -177,10 +177,11 @@ The [unit tests](backend/tests/unit) cover schema constraints, cross-file refere
 
 To start the local health API, run `uv run uvicorn app.main:app --host 127.0.0.1 --port 8000` from `backend/`. Open [http://127.0.0.1:8000/v1/health](http://127.0.0.1:8000/v1/health) to see `{"ready":true}`. This endpoint only reports that the API responds.
 
+<a id="roadmap"></a>
+
 ## 🗺️ Roadmap
 
-<!-- # Dev D02: link the six-day plan separately so the original milestone IDs remain traceable. -->
-Open the [six-day Netlint v1 roadmap](backend/docs/Netlint_Roadmap_6_ngay.html) locally to track work from 15–20 December 2026, record test evidence and prepare for the 21 December submission deadline. The milestone IDs below refer to the original schedule.
+The six-day plan covers 15–20 December 2026, ahead of the 21 December submission deadline. The milestone IDs below refer to the original schedule.
 
 <!-- # Dev D01: the team confirmed the six S1 files. Competition registration is tracked separately. -->
 | Milestone | Deliverable | Status |
@@ -199,7 +200,7 @@ The evaluation will compare all six probes with a dependency-based selection on 
 
 Netlint is a **HUTECH IT Got Talent 2026** project in the Computer Networks and Communications category. The [project brief](backend/docs/Netlint_Project_Description.md) describes the five evaluation scenarios and measurement plan in Vietnamese.
 
-Open the [interactive roadmap](backend/docs/Netlint_Roadmap.html) locally in a browser to explore the schedule, network design, and validation protocol. See the [lab guide](lab/README.md) for the network inventory, offline startup, and recorded N02 checks.
+See the [lab guide](lab/README.md) for the network inventory, offline startup, and recorded N02 checks.
 
 <!-- # Dev D02: point reviewers to the test evidence and the remaining registration check. -->
 The [two-day review](backend/docs/Review-D02.md) records the fixes, test results and the remaining registration check.
