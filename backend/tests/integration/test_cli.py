@@ -120,3 +120,193 @@ def test_reused_run_id_cannot_replace_a_previous_report(runs):
     assert "already exists" in duplicate.stderr
     assert path.read_bytes() == original
     assert not (runs / "offline/error.json").exists()
+
+
+def test_n03_passes_one_json_argument_and_preserves_the_local_request(runs):
+    # A child process echoes its arguments, then fails before measuring.
+    process = validate(
+        runs,
+        "--runner-protocol",
+        "n03",
+        "--runner",
+        sys.executable,
+        "-c",
+        "import json, sys; print(json.dumps(sys.argv[1:])); sys.exit(2)",
+        case=None,
+    )
+    assert process.returncode == 2
+    directory = runs / "offline"
+    (argument,) = json.loads((directory / "stdout.log").read_text(encoding="utf-8"))
+    wire = json.loads(argument)
+    local = json.loads((directory / "request.json").read_text(encoding="utf-8"))
+    assert wire == json.loads(
+        (directory / "network-request.json").read_text(encoding="utf-8")
+    )
+    assert wire["sha256"] == local["fixture_sha256"]["candidate.yaml"]
+    assert wire["run_id"] == local["run_id"] == "offline"
+    assert local["sha"] and "sha" not in wire
+    assert read_report(runs, process).gate == "ERROR"
+    assert not (directory / "network-response.json").exists()
+
+
+def test_n03_stale_counter_preserves_raw_log_but_rejects_reply(runs):
+    reply = {
+        "version": "1.0",
+        "run_id": "offline",
+        "revision": "c1",
+        "results": [
+            {
+                "id": "T3",
+                "expected": "ALLOW",
+                "actual": "DENY",
+                "status": "FAIL",
+                "ms": 1501.73,
+                "evidence": {
+                    "src": "10.42.20.10",
+                    "sport": 45231,
+                    "dst": "10.42.30.10",
+                    "port": 5432,
+                    "listener": "ready",
+                    "tcp": "timeout",
+                    "fw": "drop",
+                    "packets_before": 8,
+                    "packets_after": 8,
+                },
+            }
+        ],
+    }
+    process = validate(
+        runs,
+        "--mode",
+        "diagnostic",
+        "--runner-protocol",
+        "n03",
+        "--runner",
+        sys.executable,
+        "-c",
+        "import sys; print(sys.argv[1])",
+        json.dumps(reply),
+        case=None,
+    )
+    assert process.returncode == 2
+    directory = runs / "offline"
+    error = json.loads((directory / "error.json").read_text(encoding="utf-8"))
+    assert error["returncode"] == 0
+    assert "T3: firewall packet counter did not increase" in error["message"]
+    assert json.loads((directory / "stdout.log").read_text(encoding="utf-8")) == reply
+    assert not (directory / "network-response.json").exists()
+    assert not (directory / "response.json").exists()
+
+
+def run_n03(runs, lab, fixture="S1", mode="full", fault="none"):
+    return validate(
+        runs,
+        "--dir",
+        str(EXAMPLES / fixture),
+        "--mode",
+        mode,
+        "--runner-protocol",
+        "n03",
+        "--runner",
+        sys.executable,
+        "-B",
+        str(Path(__file__).with_name("offline_n03.py")),
+        str(lab),
+        fault,
+        case=None,
+    )
+
+
+@pytest.mark.parametrize(
+    "fixture, mode, count",
+    [("Baseline", "full", 6), ("S1", "full", 6), ("S1", "diagnostic", 1)],
+)
+def test_cli_invokes_n03_main_without_opening_the_lab(
+    runs, n03_lab, fixture, mode, count
+):
+    process = run_n03(runs, n03_lab, fixture, mode)
+    directory = runs / "offline"
+    assert process.returncode == (1 if fixture == "S1" else 0), (
+        process.stderr,
+        process.stdout,
+    )
+    assert not (directory / "error.json").exists()
+    local = json.loads((directory / "request.json").read_text(encoding="utf-8"))
+    wire = json.loads((directory / "network-request.json").read_text(encoding="utf-8"))
+    assert wire["fixture"] == "S1"
+    assert wire["revision"] == ("b1" if fixture == "Baseline" else "c1")
+    assert wire["sha256"] == local["fixture_sha256"]["candidate.yaml"]
+    assert wire["selected"] == local["selected"]
+    reply = json.loads(
+        (directory / "network-response.json").read_text(encoding="utf-8")
+    )
+    assert reply["run_id"] == "offline"
+    assert len(reply["results"]) == count
+    assert [row["id"] for row in reply["results"] if row["status"] == "FAIL"] == (
+        ["T3"] if fixture == "S1" else []
+    )
+    assert "sha" not in reply and "reset" not in reply
+    assert json.loads((directory / "stdout.log").read_text(encoding="utf-8")) == reply
+    verified = json.loads((directory / "response.json").read_text(encoding="utf-8"))
+    for key in ("run_id", "revision", "fixture", "sha", "fixture_sha256"):
+        assert verified[key] == local[key]
+    assert verified["reset"] == {"verified": True, "evidence": "recovery.json"}
+    assert verified["results"] == reply["results"]
+    recovery = json.loads((directory / "recovery.json").read_text(encoding="utf-8"))
+    assert recovery["stage"] == ("reset" if fixture == "S1" else "baseline")
+    assert recovery["run_id"] == reply["run_id"]
+    assert len(recovery["results"]) == 6
+    assert all(row["status"] == "PASS" for row in recovery["results"])
+    assert recovery["results"][2]["actual"] == "ALLOW"
+    if mode == "full":
+        report = read_report(runs, process, fixture)
+        assert report.gate == ("FAIL" if fixture == "S1" else "PASS")
+        assert report.model_dump()["results"] == reply["results"]
+        if fixture == "S1":
+            assert report.diff[0]["id"] == "F3"
+            assert report.impact[-1]["path"] == [
+                "F3",
+                "T3",
+                "postgres",
+                "orders",
+                "http",
+            ]
+        else:
+            assert report.diff == report.impact == []
+    else:
+        assert json.loads(process.stdout) == verified
+        assert not (directory / "validation-result.json").exists()
+
+
+@pytest.mark.parametrize(
+    "fault, reason, resets",
+    [
+        ("baseline-listener", "baseline listener failure", 0),
+        ("stale-counter", "no reliable fw evidence", 6),
+        ("reset-path", "Baseline reset failed", 0),
+        ("reset-t3", "reset: baseline mismatch", 6),
+    ],
+)
+def test_n03_failure_blocks_gate_and_preserves_evidence(
+    runs, n03_lab, fault, reason, resets
+):
+    process = run_n03(runs, n03_lab, fault=fault)
+    assert process.returncode == 2, process.stderr
+    directory = runs / "offline"
+    report = read_report(runs, process)
+    assert report.gate == "ERROR"
+    assert all(row.status == "ERROR" and row.actual is None for row in report.results)
+    error = json.loads((directory / "error.json").read_text(encoding="utf-8"))
+    assert error["returncode"] == 2
+    raw = json.loads((directory / "stdout.log").read_text(encoding="utf-8"))
+    assert raw["code"] == "LAB_ERROR" and raw["run_id"] == report.run_id
+    assert reason in raw["message"]
+    lines = (directory / "stderr.log").read_text(encoding="utf-8").splitlines()
+    reset_rows = [json.loads(line[6:]) for line in lines if line.startswith("reset ")]
+    assert len(reset_rows) == resets
+    if fault == "stale-counter":
+        assert all(row["status"] == "PASS" for row in reset_rows)
+    if fault == "reset-t3":
+        assert [row["id"] for row in reset_rows if row["status"] == "FAIL"] == ["T3"]
+    for filename in ("network-response.json", "response.json", "recovery.json"):
+        assert not (directory / filename).exists()
