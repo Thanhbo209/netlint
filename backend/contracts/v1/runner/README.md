@@ -10,19 +10,26 @@ From `backend/`, print an S1 diagnostic request with a fresh run ID and the loca
 
 ```bash
 uv run python -m app.integrations.runner
-uv run python -m pytest -q tests/unit/test_manifest.py tests/integration/test_runner.py tests/integration/test_cli.py
+uv run python -m pytest -q tests/unit/test_manifest.py tests/unit/test_network_adapter.py tests/integration/test_runner.py tests/integration/test_network_manifest.py tests/integration/test_cli.py
 ```
 
 The integration tests launch a synthetic subprocess in a temporary directory. These commands do not start Docker or apply a network change. Synthetic results cannot establish lab acceptance.
 
-## December 15 lab handoff
+## N03 runner connection
 
-Run from `backend/` on the lab VM after `uv sync --locked`. Replace `/path/to/runner.py` with the Network Engineer's trusted script. Put `--runner` last because the CLI forwards all following arguments and appends `--manifest` itself.
+Use an integrated checkout containing both the Developer adapter and `lab/runner.py`. From `backend/` on the prepared Netlint VM, choose `--runner-protocol n03` before `--runner`. The examples assume the lab operator has already configured the permissions required by the Network runner. All arguments after `--runner` belong to the child command.
 
 ```bash
-uv run netlint validate --dir contracts/v1/examples/Baseline --runner python /path/to/runner.py
-uv run netlint validate --dir contracts/v1/examples/S1 --runner python /path/to/runner.py
+uv run netlint validate --dir contracts/v1/examples/Baseline --runner-protocol n03 --runner python3 -B ../lab/runner.py
+uv run netlint validate --dir contracts/v1/examples/S1 --runner-protocol n03 --runner python3 -B ../lab/runner.py
+uv run netlint validate --mode diagnostic --runner-protocol n03 --runner python3 -B ../lab/runner.py
 ```
+
+The CLI preserves the complete Developer manifest in `request.json`. It sends the contents of `network-request.json` as one compact JSON argument. Baseline maps to S1 revision `b1`, and the S1 candidate maps to `c1`. The runner receives the selected revision's SHA-256. The Git SHA and full fixture hashes remain local.
+
+**Checkpoint 2 verifies the handoff only.** The CLI records the runner's stdout and stderr, checks the response identity and ordered measurements, and saves the accepted payload in `network-response.json`. N03 returns its probe evidence inline and writes recovery records to stderr. Until those records are verified, the CLI exits 2 even when the runner exits 0. The runner exit is recorded separately in `error.json`. Diagnostics never write a gate.
+
+## Full validation acceptance criteria
 
 1. **Baseline** uses S1's approved snapshot as both inputs. Confirm all six measurements and recovery before accepting exit 0.
 2. **S1** removes F3. Confirm T3 changes from ALLOW to DENY with the database listener ready, a working route and an increased drop counter. The expected full report is FAIL with exit 1. The service path DB → API → Web shows potential impact.
@@ -30,11 +37,15 @@ uv run netlint validate --dir contracts/v1/examples/S1 --runner python /path/to/
 
 The CLI prints the full v1 report to stdout and saves it under `runs/<run_id>/validation-result.json`. Set `--run-id` to supply a unique label. By default the CLI generates a UUID. Both `--mode full` and `--mode auto` run T1 through T6 at this milestone. The static check covers contract validation. This milestone does not authorize deployment.
 
-For early integration, `uv run netlint validate --mode diagnostic --runner python /path/to/runner.py` runs only S1 T3. Exit 0 or 1 describes that single measurement, and exit 2 indicates an error. A diagnostic never writes a full report or decides the gate.
+For the default file-based protocol, `--mode diagnostic` runs only S1 T3. Exit 0 or 1 describes that single verified measurement, and exit 2 indicates an error. A diagnostic never writes a full report or decides the gate.
 
 Developer review covers [the CLI](../../../app/cli.py), [impact paths](../../../app/engines/impact.py), and [the execution adapter](../../../app/integrations/execution.py). Network review covers [Baseline](../examples/Baseline), [S1](../examples/S1), the live runner and its probe and reset logs. Both sides should compare the manifest SHA and fixture hashes.
 
-## 1. Developer → Network
+## Default file-based protocol (`--runner-protocol v1`)
+
+The following sections describe runners that accept `--manifest <path>` and return a complete v1 response. The N03 protocol above uses its own request and response formats.
+
+### 1. Developer → Network
 
 Use [RunnerFixture](../../../app/integrations/runner.py) on each side with an independently selected, trusted scenario directory and full Git commit ID. Resolve the fixture name from the local catalog. Never use a request field as a filesystem path or shell command.
 
@@ -63,7 +74,7 @@ The [execution adapter](../../../app/integrations/execution.py) creates `backend
 
 The runner calls `fixture.parse_manifest(request_json)` before touching the lab. Reject mismatched inputs. Both sides must use the same checked-out revision for an integrated run. The SHA and hashes establish consistency with local inputs. They cannot establish that those inputs came from a trusted branch.
 
-## 2. Network → Developer
+### 2. Network → Developer
 
 Write exactly one UTF-8 JSON object to stdout for a completed run. Send logs to stderr. Return the verified identity fields (`version`, `run_id`, `fixture`, `revision`, `sha`, `fixture_sha256`), `results` and `reset`. Unknown fields and duplicate keys are rejected.
 
@@ -74,7 +85,7 @@ Write exactly one UTF-8 JSON object to stdout for a completed run. Send logs to 
 
 Write nonempty evidence files under the directory containing `request.json` before exiting. Use paths relative to that directory for `reset.evidence` and each probe's `evidence` string or `evidence.log` field. For an actual DENY, supply the object form from the example with `listener_ready: true`, `route_ok: true` and a positive integer `drop_delta`. The adapter checks these fields and file presence. The Network Engineer remains responsible for the measurements and reset verification recorded in those files.
 
-## 3. Developer checks the reply
+### 3. Developer checks the reply
 
 Pass a trusted executable and fixed arguments from the local lab configuration. The Network Engineer supplies the live command. The caller can use the fixture and request from section 1.
 

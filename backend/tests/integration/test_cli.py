@@ -120,3 +120,96 @@ def test_reused_run_id_cannot_replace_a_previous_report(runs):
     assert "already exists" in duplicate.stderr
     assert path.read_bytes() == original
     assert not (runs / "offline/error.json").exists()
+
+
+def test_n03_passes_one_json_argument_and_preserves_the_local_request(runs):
+    # A child process echoes its arguments, then fails before measuring.
+    process = validate(
+        runs,
+        "--runner-protocol",
+        "n03",
+        "--runner",
+        sys.executable,
+        "-c",
+        "import json, sys; print(json.dumps(sys.argv[1:])); sys.exit(2)",
+        case=None,
+    )
+    assert process.returncode == 2
+    directory = runs / "offline"
+    (argument,) = json.loads((directory / "stdout.log").read_text(encoding="utf-8"))
+    wire = json.loads(argument)
+    local = json.loads((directory / "request.json").read_text(encoding="utf-8"))
+    assert wire == json.loads(
+        (directory / "network-request.json").read_text(encoding="utf-8")
+    )
+    assert wire["sha256"] == local["fixture_sha256"]["candidate.yaml"]
+    assert wire["run_id"] == local["run_id"] == "offline"
+    assert local["sha"] and "sha" not in wire
+    assert read_report(runs, process).gate == "ERROR"
+    assert not (directory / "network-response.json").exists()
+
+
+@pytest.mark.skipif(
+    not (BACKEND_DIR.parent / "lab/runner.py").is_file(),
+    reason="N03 runner absent from this checkout",
+)
+@pytest.mark.parametrize(
+    "fixture, mode, count",
+    [("Baseline", "full", 6), ("S1", "full", 6), ("S1", "diagnostic", 1)],
+)
+def test_cli_invokes_n03_main_without_opening_the_lab(runs, fixture, mode, count):
+    # Exercise the actual parser and stdout writer. Replace only the lab access
+    # and measurement functions in this isolated child.
+    offline = """
+import contextlib, sys
+from unittest.mock import patch
+sys.path.insert(0, sys.argv.pop(1))
+import runner
+
+def measure(lab, request):
+    rows = []
+    for tid in request["selected"]:
+        expected = "ALLOW" if tid in ("T1", "T2", "T3") else "DENY"
+        blocked = request["revision"] == "c1" and tid == "T3"
+        rows.append(dict(id=tid, expected=expected, actual="DENY" if blocked else expected,
+                         status="FAIL" if blocked else "PASS", ms=10, evidence={"synthetic": True}))
+    return rows
+
+with patch.object(runner, "open_lab", return_value=contextlib.nullcontext()), \\
+     patch.object(runner, "execute", measure):
+    sys.exit(runner.main(sys.argv[1:]))
+"""
+    process = validate(
+        runs,
+        "--dir",
+        str(EXAMPLES / fixture),
+        "--mode",
+        mode,
+        "--runner-protocol",
+        "n03",
+        "--runner",
+        sys.executable,
+        "-B",
+        "-c",
+        offline,
+        str(BACKEND_DIR.parent / "lab"),
+        case=None,
+    )
+    directory = runs / "offline"
+    error = json.loads((directory / "error.json").read_text(encoding="utf-8"))
+    assert error["returncode"] == 0, error
+    reply = json.loads(
+        (directory / "network-response.json").read_text(encoding="utf-8")
+    )
+    assert reply["run_id"] == "offline"
+    assert len(reply["results"]) == count
+    assert [row["id"] for row in reply["results"] if row["status"] == "FAIL"] == (
+        ["T3"] if fixture == "S1" else []
+    )
+    assert process.returncode == 2
+    assert "reset unverified" in error["message"]
+    assert not (directory / "response.json").exists()
+    if mode == "full":
+        assert read_report(runs, process, fixture).gate == "ERROR"
+    else:
+        assert not (directory / "validation-result.json").exists()

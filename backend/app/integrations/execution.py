@@ -5,7 +5,14 @@ import subprocess
 from collections.abc import Sequence
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from typing import Literal
 
+from yaml import YAMLError
+
+from app.integrations.network_adapter import (
+    build_network_manifest,
+    parse_network_response,
+)
 from app.integrations.runner import RunnerError, RunnerFixture
 from app.parsers.yaml_loader import BACKEND_DIR
 from app.schemas.manifest import RunnerManifest, RunnerResponse
@@ -76,6 +83,7 @@ def execute_runner(
     *,
     command: Sequence[str],
     runs_dir: Path = RUNS_DIR,
+    protocol: Literal["v1", "n03"] = "v1",
 ) -> RunnerResponse:
     """Return verified measurements, including FAIL rows. Leave the gate to the CLI."""
     # Revalidate mutable fields before using the run ID or launching a process.
@@ -97,10 +105,19 @@ def execute_runner(
             raise RunnerError(
                 "missing runner command, supply --runner and its arguments"
             )
+        if protocol == "n03":
+            argument = build_network_manifest(fixture, request)
+            write_json_atomic(directory / "network-request.json", json.loads(argument))
+            argv = [*command, argument]
+        elif protocol == "v1":
+            argv = [*command, "--manifest", str(manifest)]
+        else:
+            raise RunnerError(f"unknown runner protocol: {protocol}")
+
         # Stream to disk so even a timeout leaves the runner's partial logs.
         with stdout.open("xb") as out, (directory / "stderr.log").open("xb") as err:
             process = subprocess.run(
-                [*command, "--manifest", str(manifest)],
+                argv,
                 stdin=subprocess.DEVNULL,
                 stdout=out,
                 stderr=err,
@@ -109,15 +126,34 @@ def execute_runner(
                 shell=False,
             )
         returncode = process.returncode
+        if returncode != 0:
+            raise RunnerError(f"runner exited with code {returncode}")
+        output = stdout.read_text(encoding="utf-8")
+        if protocol == "n03":
+            network_reply = parse_network_response(fixture, request, output)
+            write_json_atomic(
+                directory / "network-response.json",
+                network_reply.model_dump(mode="json"),
+            )
+            # A successful measurement process alone cannot establish recovery.
+            raise RunnerError(
+                "N03 measurements received, probe evidence and baseline reset unverified"
+            )
         response = fixture.parse_response(
             request,
             returncode=returncode,
-            stdout=stdout.read_text(encoding="utf-8") if returncode == 0 else "",
+            stdout=output,
         )
         _check_evidence(directory, response)
         write_json_atomic(directory / "response.json", response.model_dump(mode="json"))
         return response
-    except (subprocess.TimeoutExpired, OSError, ValueError, RecursionError) as exc:
+    except (
+        subprocess.TimeoutExpired,
+        OSError,
+        ValueError,
+        RecursionError,
+        YAMLError,
+    ) as exc:
         if isinstance(exc, subprocess.TimeoutExpired):
             message = f"runner timed out after {RUN_TIMEOUT_SECONDS}s, reset unverified"
         else:

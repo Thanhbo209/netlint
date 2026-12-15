@@ -5,7 +5,10 @@ from tempfile import TemporaryDirectory
 
 import pytest
 
-from app.integrations.network_adapter import build_network_manifest
+from app.integrations.network_adapter import (
+    build_network_manifest,
+    parse_network_response,
+)
 from app.integrations.runner import RunnerError, RunnerFixture
 from app.parsers.yaml_loader import BACKEND_DIR
 
@@ -87,3 +90,51 @@ def test_matching_local_request_cannot_hide_drift_from_s1(name, filename):
         fixture = RunnerFixture.load(directory, sha=SHA)
         with pytest.raises(RunnerError, match="N03 S1 catalog"):
             build_network_manifest(fixture, fixture.build_manifest())
+
+
+@pytest.fixture
+def diagnostic_exchange():
+    fixture = RunnerFixture.load(EXAMPLES / "S1", sha=SHA)
+    request = fixture.build_manifest(mode="diagnostic", selected=["T3"])
+    reply = {
+        "version": "1.0",
+        "run_id": request.run_id,
+        "revision": "c1",
+        "results": [
+            {
+                "id": "T3",
+                "expected": "ALLOW",
+                "actual": "DENY",
+                "status": "FAIL",
+                "ms": 1500,
+                "evidence": {"synthetic": True},
+            }
+        ],
+    }
+    return fixture, request, reply
+
+
+def test_network_reply_does_not_claim_local_identity_or_reset(diagnostic_exchange):
+    fixture, request, reply = diagnostic_exchange
+    parsed = parse_network_response(fixture, request, json.dumps(reply))
+    assert parsed.model_dump() == reply
+
+
+@pytest.mark.parametrize(
+    "change, reason",
+    [
+        (lambda r: r.update(run_id="wrong"), "run_id"),
+        (lambda r: r.update(revision="b1"), "revision"),
+        (lambda r: r.update(version="2.0"), "version"),
+        (lambda r: r.update(gate="PASS"), "gate"),
+        (lambda r: r["results"].clear(), "selected IDs"),
+        (lambda r: r["results"].append(r["results"][0]), "selected IDs"),
+        (lambda r: r["results"][0].update(expected="DENY", status="PASS"), "P3"),
+        (lambda r: r["results"][0].update(status="ERROR"), "incomplete"),
+    ],
+)
+def test_network_reply_is_bound_to_request(diagnostic_exchange, change, reason):
+    fixture, request, reply = diagnostic_exchange
+    change(reply)
+    with pytest.raises(RunnerError, match=reason):
+        parse_network_response(fixture, request, json.dumps(reply))
