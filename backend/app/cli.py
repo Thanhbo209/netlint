@@ -89,7 +89,11 @@ def _validate(args: argparse.Namespace) -> int:
 
     try:
         reply = execute_runner(
-            fixture, request, command=args.runner, runs_dir=args.runs_dir
+            fixture,
+            request,
+            command=args.runner,
+            runs_dir=args.runs_dir,
+            protocol=args.runner_protocol,
         )
     except RunnerExecutionError as exc:
         if request.mode == "diagnostic":
@@ -148,6 +152,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     validate.add_argument("--run-id", default=uuid4().hex)
     validate.add_argument("--runs-dir", type=Path, default=RUNS_DIR)
+    validate.add_argument(
+        "--runner-protocol",
+        choices=["v1", "n03"],
+        default="v1",
+        help="v1 passes a manifest file (default), n03 passes one JSON argument",
+    )
     validate.add_argument(
         "--runner",
         nargs=argparse.REMAINDER,
