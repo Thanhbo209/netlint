@@ -1,0 +1,13 @@
+version: "1.0"
+topology: lab1
+revision: b1
+routes:
+  R1: {node: r1, dst: [dmz, app, data], via: 10.42.1.3}
+  R2: {node: fw, dst: [edge], via: 10.42.1.2}
+attachments:
+  A1: {node: api, network: app, state: connected}
+default: drop
+allow:
+  F1: [client, web, tcp, 80]
+  F2: [web, api, tcp, 8000]
+  F3: [api, db, tcp, 5432]

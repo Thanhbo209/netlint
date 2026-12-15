@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.13"
 dependencies = [
     "fastapi[standard]>=0.168.0",
+    "networkx>=3.7",
     "pydantic>=2,<3",
     "pyyaml>=6.0.4",
     "uvicorn>=0.56.0",
@@ -17,6 +18,7 @@ dependencies = [
 [project.scripts]
 # Dev D02: chạy demo diff S1 thay cho lệnh mẫu chỉ in lời chào.
 backend = "app.engines.diff:main"
+netlint = "app.cli:main"
 
 [tool.uv.build-backend]
 module-name = "app"

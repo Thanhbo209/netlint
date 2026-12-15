@@ -7,6 +7,8 @@ from pydantic import Field, StrictInt, model_validator
 
 from app.schemas.contract import Contract, ContractModel, Document, Id, IdList
 
+RunId = Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{1,64}$")]
+
 
 class ProbeResult(ContractModel):
     id: Id
@@ -36,7 +38,7 @@ class ProbeResult(ContractModel):
 
 class ValidationResult(Document):
     # Dev D01: run_id theo định dạng v1, selected kế thừa kiểm tra trùng từ IdList.
-    run_id: Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{1,64}$")]
+    run_id: RunId
     revision: Id
     base: Id
     mode: Literal["full", "selective"]

@@ -1,0 +1,33 @@
+{
+  "version": "1.0",
+  "run_id": "example-s1-t3",
+  "fixture": "S1",
+  "revision": "c1",
+  "sha": "9429e0691b9457dd9bcd03a832ca42064048b135",
+  "fixture_sha256": {
+    "baseline.yaml": "186d41b0a91b7e430d90b293d4cff150d1479e9338e72f731839715a7e35f6d7",
+    "candidate.yaml": "ab9f449963612abe81bc091600195618aaca909309a59eef1fa88413270f9a78",
+    "policies.yaml": "4ac1ab08f5c9ee73fb6e5cd5a6fa8d42f61b89e6fca26af516baec48274d78bd",
+    "test-cases.yaml": "eeac82bd8b9a62924fb5d01be155be67e3857e8c8b234ab305f8fd939dd2813a",
+    "topology.yaml": "e46247feff797cb1e9ba02ffe3050bcbe7a5de89f70e8d81389e774bcab6cae3"
+  },
+  "results": [
+    {
+      "id": "T3",
+      "expected": "ALLOW",
+      "actual": "DENY",
+      "status": "FAIL",
+      "ms": 1500,
+      "evidence": {
+        "log": "example/T3.log",
+        "listener_ready": true,
+        "route_ok": true,
+        "drop_delta": 1
+      }
+    }
+  ],
+  "reset": {
+    "verified": true,
+    "evidence": "example/reset.log"
+  }
+}
