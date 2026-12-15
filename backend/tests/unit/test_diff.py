@@ -96,6 +96,20 @@ def test_mapping_order_is_ignored(baseline, candidate):
     assert keyed_diff(baseline, Snapshot.model_validate(candidate)) == []
 
 
+def test_destination_order_is_ignored_but_endpoint_order_matters(baseline, candidate):
+    # Dev D02: đảo đích route là đổi thứ tự, đảo nguồn và đích TCP là đổi luật.
+    candidate["routes"]["R1"]["dst"].reverse()
+    candidate["allow"]["F3"][:2] = ["db", "api"]
+    assert keyed_diff(baseline, Snapshot.model_validate(candidate)) == [
+        {
+            "id": "F3",
+            "op": "update",
+            "before": ["api", "db", "tcp", 5432],
+            "after": ["db", "api", "tcp", 5432],
+        }
+    ]
+
+
 def test_port_change_updates_existing_rule(baseline, candidate):
     candidate["allow"]["F1"][3] = 443
 

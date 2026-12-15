@@ -15,7 +15,8 @@ dependencies = [
 ]
 
 [project.scripts]
-backend = "app:main"
+# Dev D02: chạy demo diff S1 thay cho lệnh mẫu chỉ in lời chào.
+backend = "app.engines.diff:main"
 
 [tool.uv.build-backend]
 module-name = "app"

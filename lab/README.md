@@ -70,6 +70,8 @@ gồm 6 container và 5 mạng Bridge nội bộ.
 - busybox:1.37.0-musl
 - postgres:17-alpine
 
+[images.txt](images.txt) và [compose.yaml](compose.yaml) ghim cùng hai digest SHA-256. Khi đọc danh sách bằng script, bỏ qua dòng bắt đầu bằng `#`. Bản kiểm tra ngoại tuyến dùng gói Linux amd64.
+
 ## 7. Khởi động lần đầu
 
 Thực hiện từ thư mục gốc repository.
@@ -90,6 +92,15 @@ docker compose up -d --pull never --wait
 ```
 
 ## 9. Kiểm tra hệ thống
+
+Từ thư mục `lab/`, dùng Python 3 có PyYAML để kiểm tra lab đã khởi động. Lệnh này chỉ đọc trạng thái. Nó đối chiếu IPAM, tên mạng, IP trong từng namespace, cổng công bố và ba dịch vụ với cấu hình S1.
+
+```bash
+# Dev N02: chạy sau khi up --wait thành công, giữ nguyên lab đang chạy.
+python3 verify.py
+```
+
+`N02 PASS` xác nhận cấu hình mạng nội bộ và dịch vụ sẵn sàng. Các phép thử T1–T6 cần cấu hình liên vùng ở mốc sau.
 
 ### Container
 
@@ -145,6 +156,8 @@ docker compose up -d --pull never --wait
 - Chưa kiểm thử đầy đủ T1–T6.
 
 ## 12. Kết quả kiểm thử N02
+
+[Nhật ký 15/12/2026](../backend/docs/Review-N02.txt) ghi hai vòng dựng và gỡ thành công trên VM VMware tạm, 2 vCPU, RAM 4 GB, không gắn card mạng. Mỗi vòng dùng `--pull never --wait`. VM Netlint chính được giữ nguyên.
 
 | Hạng mục | Kết quả |
 |----------|---------|

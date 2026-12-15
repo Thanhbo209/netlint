@@ -50,3 +50,32 @@ def test_both_ends_of_dependency_must_exist(s1, service, dependency):
 
     with pytest.raises(ValidationError, match="unknown service missing"):
         Topology.model_validate(s1["topology"])
+
+
+# Dev N01: kiểm tra ba địa chỉ dành riêng trong subnet /24 của mẫu.
+@pytest.mark.parametrize("last", [0, 1, 255])
+def test_interface_cannot_use_reserved_address(s1, last):
+    s1["topology"]["nodes"]["api"]["app"] = f"10.42.20.{last}"
+    with pytest.raises(ValidationError, match="reserved"):
+        Topology.model_validate(s1["topology"])
+
+
+def test_subnets_must_not_overlap(s1):
+    # Dev N01: hai subnet có thể chồng lấn dù không có địa chỉ IP nào trùng.
+    s1["topology"]["networks"]["other"] = "10.42.1.0/25"
+    with pytest.raises(ValidationError, match="overlap"):
+        Topology.model_validate(s1["topology"])
+
+
+def test_interface_rejects_numeric_ip(s1):
+    # Dev N01: số nguyên này có thể bị tự chuyển thành đúng IP API.
+    s1["topology"]["nodes"]["api"]["app"] = int(IPv4Address("10.42.20.10"))
+    with pytest.raises(ValidationError, match="textual IPv4"):
+        Topology.model_validate(s1["topology"])
+
+
+def test_network_rejects_numeric_cidr(s1):
+    # Dev N01: không tự suy diễn một số nguyên thành subnet /32.
+    s1["topology"]["networks"]["other"] = 1000
+    with pytest.raises(ValidationError, match="textual IPv4"):
+        Topology.model_validate(s1["topology"])

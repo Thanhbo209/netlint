@@ -1,3 +1,6 @@
+# Dev D02: dùng cùng địa chỉ ở hai kiểu dữ liệu để bắt lỗi ép kiểu next hop.
+from ipaddress import IPv4Address
+
 import pytest
 from pydantic import ValidationError
 
@@ -106,3 +109,33 @@ def test_candidate_removal_reaches_the_diff(s1, section, key):
         "before": s1["baseline"][section][key],
         "after": None,
     } in changes
+
+
+# Dev D02: từ chối IP của chính node, IP chưa khai báo và IP khác bridge.
+@pytest.mark.parametrize("document", ["baseline", "candidate"])
+@pytest.mark.parametrize("via", ["10.42.1.2", "10.42.1.99", "10.42.30.2"])
+def test_next_hop_must_be_a_declared_neighbor(s1, document, via):
+    s1[document]["routes"]["R1"]["via"] = via
+    with pytest.raises(ValidationError, match=rf"{document}\.routes\.R1\.via"):
+        Contract.model_validate(s1)
+
+
+def test_attachment_must_reference_an_interface_of_that_node(s1):
+    # Dev D02: api và edge cùng tồn tại nhưng không tạo thành một interface.
+    s1["candidate"]["attachments"]["A1"]["network"] = "edge"
+    with pytest.raises(ValidationError, match=r"candidate\.attachments\.A1\.network"):
+        Contract.model_validate(s1)
+
+
+def test_route_destination_cannot_repeat(s1):
+    # Dev D02: tránh che mất lỗi trùng đích khi so sánh theo tập.
+    s1["baseline"]["routes"]["R1"]["dst"].append("dmz")
+    with pytest.raises(ValidationError, match="dmz"):
+        Contract.model_validate(s1)
+
+
+def test_route_rejects_numeric_next_hop(s1):
+    # Dev D02: cùng giá trị với next hop R1, nhưng YAML phải khai báo IP dạng chữ.
+    s1["candidate"]["routes"]["R1"]["via"] = int(IPv4Address("10.42.1.3"))
+    with pytest.raises(ValidationError, match="textual IPv4"):
+        Contract.model_validate(s1)

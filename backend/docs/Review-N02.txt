@@ -1,0 +1,67 @@
+# Netlint N02 · 15/12/2026 · VMware tạm, 2 vCPU, 4096 MB, không có card mạng
+# Trích từ console lần chạy bản cuối. Cột đầu là giây sau khi khởi động VM.
+# SHA-256 của tệp UTF-8 với xuống dòng LF. Lệnh gồm config, up --pull never --wait, verify.py và down.
+129.546862  NETLINT_FINAL_BEGIN
+129.547605  Ubuntu 26.04.1 LTS
+129.552902  Mem:           3.8Gi       542Mi       3.1Gi       1.1Mi       388Mi       3.3Gi
+129.555508  NETLINT_OFFLINE
+130.137867  29.10.2
+130.351007  Docker Compose version v5.8.1
+133.016808  Loaded image: busybox:1.37.0-musl
+133.035765  Loaded image: postgres:17-alpine
+133.052804  410bb4710aaeaad20c8077a6192cbc2edbc86329b8a21559b55f20d6a124e81a  compose.yaml
+133.053141  3e6ce75f42d261568ed3d1b0f5dddb70755e3d9ae978e3449d7c219766b356a4  images.txt
+133.053568  44eda8acd7d66d93fdf5495e8927569eae922b233b7cdcc42919b862c2f6fd8d  verify.py
+133.053727  e46247feff797cb1e9ba02ffe3050bcbe7a5de89f70e8d81389e774bcab6cae3  ../backend/contracts/v1/examples/S1/topology.yaml
+133.246237  busybox:1.37.0-musl@sha256:f6a95d611e0a8780fabdb2aec43e31275b2720dfefa3e41b16835bfc42454478
+133.249944  postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+133.342640  NETLINT_IMAGES_OK
+133.342751  NETLINT_CYCLE=1
+139.814938  OK edge 10.42.0.0/24 internal gateway 10.42.0.1
+139.848314  OK transit 10.42.1.0/24 internal gateway 10.42.1.1
+139.878732  OK dmz 10.42.10.0/24 internal gateway 10.42.10.1
+139.909816  OK app 10.42.20.0/24 internal gateway 10.42.20.1
+139.939694  OK data 10.42.30.0/24 internal gateway 10.42.30.1
+140.109119  OK client 10.42.0.10/24
+140.292022  OK r1 10.42.0.2/24, 10.42.1.2/24
+140.466641  OK fw 10.42.1.3/24, 10.42.10.2/24, 10.42.20.2/24, 10.42.30.2/24
+140.666352  OK web 10.42.10.10/24
+140.727340  OK GET http://10.42.10.10:80/health -> web
+140.893018  OK api 10.42.20.10/24
+140.947120  OK GET http://10.42.20.10:8000/health -> api
+141.108519  OK db 10.42.30.10/24
+141.171276  10.42.30.10:5432 - accepting connections
+141.171442  N02 PASS | internal bridges, IPv4, no published ports, listeners | T1-T6 not run
+141.294889  web
+141.441751  api
+141.576871  10.42.30.10:5432 - accepting connections
+143.986819   Network netlint-lab_data Removed
+144.016269   Network netlint-lab_transit Removed
+144.040835   Network netlint-lab_app Removed
+144.065467   Network netlint-lab_dmz Removed
+144.089925   Network netlint-lab_edge Removed
+144.157800  NETLINT_CYCLE=2
+150.622648  OK edge 10.42.0.0/24 internal gateway 10.42.0.1
+150.638967  OK transit 10.42.1.0/24 internal gateway 10.42.1.1
+150.658078  OK dmz 10.42.10.0/24 internal gateway 10.42.10.1
+150.674221  OK app 10.42.20.0/24 internal gateway 10.42.20.1
+150.690562  OK data 10.42.30.0/24 internal gateway 10.42.30.1
+150.839916  OK client 10.42.0.10/24
+150.977399  OK r1 10.42.0.2/24, 10.42.1.2/24
+151.118746  OK fw 10.42.1.3/24, 10.42.10.2/24, 10.42.20.2/24, 10.42.30.2/24
+151.261664  OK web 10.42.10.10/24
+151.319875  OK GET http://10.42.10.10:80/health -> web
+151.460106  OK api 10.42.20.10/24
+151.525948  OK GET http://10.42.20.10:8000/health -> api
+151.674608  OK db 10.42.30.10/24
+151.733056  10.42.30.10:5432 - accepting connections
+151.733207  N02 PASS | internal bridges, IPv4, no published ports, listeners | T1-T6 not run
+151.850879  web
+151.956561  api
+152.064279  10.42.30.10:5432 - accepting connections
+154.461369   Network netlint-lab_app Removed
+154.484634   Network netlint-lab_dmz Removed
+154.500768   Network netlint-lab_data Removed
+154.525907   Network netlint-lab_edge Removed
+154.545131   Network netlint-lab_transit Removed
+154.637315  NETLINT_FINAL_OK

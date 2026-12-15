@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Netlint v1 · Lộ trình 6 ngày | 15–21/12/2026</title>
+<!-- # Dev: bản sơ loại độc lập, mở trực tiếp không cần cài thư viện hoặc kết nối mạng. -->
+<style>
+:root{--ink:#152442;--muted:#596981;--line:#dce4f0;--blue:#215bee;--sky:#edf4ff;--green:#007c65;--mint:#e3f7f1;--orange:#a3550f;--warm:#fff4e6;--panel:#fff;--paper:#f4f7fc;--shadow:0 2px 4px #172f5405,0 5px 16px #273b5903}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.52 "Segoe UI",Arial,sans-serif;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
+button,select,input,textarea{color:inherit;font:inherit}
+button,summary,select,label:has(input[type=checkbox]){cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:none;border:none;padding:0;font-weight:600;transition:background .15s,color .15s}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+button:hover{color:var(--blue)}:focus-visible{outline:3px solid #75adff;outline-offset:3px}
+[hidden]{display:none!important}svg{vertical-align:middle;flex:none}h1,h2,h3,h4,p{margin:0}
+h1,h2,h3,h4{line-height:1.25;letter-spacing:-.025em}h2{font-size:23px}h3{font-size:18px}h4{font-size:16px}
+small,.small{font-size:13px;color:var(--muted)}strong,b{font-weight:650}
+.wrap{width:min(1240px,92%);margin:auto}.row,.spread,.brand,.nav,.tools,.meta,.tag,.who{display:flex;align-items:center;gap:10px}.spread{justify-content:space-between}.wrapline{flex-wrap:wrap}
+.top{background:#fff;border-bottom:1px solid var(--line)}.bar{height:72px}.brand{font-size:24px;font-weight:730;letter-spacing:-1px;gap:9px}
+.nav{gap:28px;height:100%;margin-left:30px;flex:1}.nav button{height:100%;color:var(--muted);position:relative;font-size:14px;white-space:nowrap}
+.nav button[aria-current],.nav button:hover{color:var(--blue)}.nav button[aria-current]:after{content:"";position:absolute;inset:auto 0 -1px;height:3px;border-radius:3px;background:var(--blue)}
+.btn,.iconbtn{background:white;border:1px solid var(--line);min-height:39px;border-radius:9px;font-size:14px;padding:8px 14px;box-shadow:var(--shadow)}
+.iconbtn{width:40px;padding:0}.btn:hover,.iconbtn:hover{background:var(--sky);border-color:#c9dbfc}.blue{background:var(--blue);border-color:var(--blue);color:#fff}.blue:hover{background:#1749c5;border-color:#1749c5;color:white}
+.tag{font-size:12px;font-weight:650;padding:4px 10px;border-radius:7px;background:var(--sky);color:#1b55d7;line-height:1.5;width:fit-content;white-space:nowrap;gap:6px;letter-spacing:0}
+.mint{background:var(--mint);color:var(--green)}.warm{background:var(--warm);color:var(--orange)}.gray{background:#eff3f9;color:var(--muted)}
+/* # Dev: minh họa SVG của bản kế hoạch, không biểu diễn kết quả đo TCP. */
+.hero{position:relative;isolation:isolate;overflow:hidden;border-radius:21px;margin:26px 0 24px;background:radial-gradient(ellipse at 95% 110%,#184cc7,transparent 58%),linear-gradient(113deg,#0b1c42 0%,#0e2b68 56%,#103691 100%);color:white}
+.heroText{padding:31px 38px 32px;position:relative;z-index:1;width:64%}
+.heroArt{width:47%;height:100%;position:absolute;right:0;top:0;z-index:-1}
+.eyebrow{color:#b8d4ff;letter-spacing:1.65px;font-weight:700;text-transform:uppercase;font-size:11.5px;gap:9px}
+.eyebrow:before{content:"";width:22px;height:2px;background:#6ef3df;border-radius:4px}
+h1{margin:10px 0 8px;font-size:clamp(34px,3.21vw,48px);letter-spacing:-.045em;font-weight:700;line-height:1.2}
+.hero p{color:#e2ebff;font-size:16px;line-height:1.5}
+.meta{gap:0;margin-top:23px;flex-wrap:wrap;font-size:14px;font-weight:500}.meta span{display:inline-flex;align-items:center;gap:8px;line-height:1.2}
+.meta span+span{margin-left:19px;padding-left:19px;border-left:1px solid #ffffff45}.meta svg{color:#9fc7ff}
+.deadline{border-radius:8px;color:#fff0c2;background:#ffca6217;padding:5px 9px!important;border:1px solid #fed68146!important}.deadline svg{color:#ffdc79}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);min-width:0}
+.pad{padding:22px 24px}.stack{display:grid;gap:18px}.planhead{margin-bottom:14px;gap:13px}
+.progress{font-size:14px;white-space:nowrap;color:var(--muted)}.progress strong{color:var(--ink)}
+.track{background:#dfe6f3;width:144px;height:7px;border-radius:10px;overflow:hidden}.fill{height:100%;width:0;background:var(--blue);transition:width .28s;border-radius:10px}
+.progress .percent{color:var(--blue);min-width:29px;text-align:right;font-weight:700}
+.timeline{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.day{color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);padding:14px 15px 13px;display:block;text-align:left;position:relative;min-width:0}
+.day:hover{border-color:#9dbbff;color:var(--ink)}.day[aria-current]{background:#eff5ff;border-color:var(--blue);box-shadow:inset 0 0 0 .5px var(--blue);color:#164ed8}
+.day .date{font-size:19px;line-height:1.2;font-weight:720;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.day .weekday{font-size:12px;color:var(--muted);font-weight:500;margin-left:6px;white-space:nowrap}.day[aria-current] .weekday{color:var(--blue)}
+.day .label{font-weight:600;display:block;font-size:14px;letter-spacing:-.01em;margin:9px 0 12px;min-height:21px}
+.marker{border:1.6px solid #ccd5e5;height:16px;width:16px;border-radius:50%;display:inline-grid;place-items:center;flex:none}
+.day[aria-current] .marker{border:2px solid var(--blue);background:white}
+.day[aria-current] .marker:after{content:"";width:6px;height:6px;border-radius:50%;background:var(--blue)}
+.day.done .marker{background:var(--green);border-color:var(--green);color:white}.day.done .marker:after{display:none}
+.segments{display:flex;gap:3px}.segments i{background:#e5ebf4;height:4px;border-radius:5px;flex:1}
+.day[aria-current] .segments i{background:#c9dafc}.day .segments i.on{background:#19a88d}
+.section{margin-top:22px}.focus{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:15px}.focus h2{font-size:21px}.focus p,.lead{color:var(--muted);font-size:14px;margin-top:5px}.focus .tag{align-self:start}
+.pair{display:grid;gap:19px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.role{--c:var(--blue);--bg:var(--sky);display:flex;flex-direction:column}.role.net{--c:var(--green);--bg:var(--mint)}
+.rolehd{padding:17px 21px;border-bottom:1px solid #e7ecf4}.tile{width:41px;height:41px;border-radius:11px;display:grid;place-items:center;background:var(--bg,var(--sky));color:var(--c,var(--blue));flex-shrink:0}
+.rolehd h3{font-size:18px;letter-spacing:-.02em}.rolehd .tag{background:var(--bg);color:var(--c)}.who{gap:12px}
+.rolehd small{display:block;font-weight:500;font-size:12.5px;margin-top:3px}
+.jobs{padding:0 20px;flex:1}.job{display:grid;grid-template-columns:21px 1fr;gap:11px;padding:14px 0;align-items:start}
+.job+.job{border-top:1px solid #edf0f6}
+input[type=checkbox]{appearance:none;margin:2px 0 0;border:1.7px solid #bfcadd;border-radius:5px;width:19px;height:19px;display:grid;place-items:center;cursor:pointer;background:#fff;flex:none}
+input[type=checkbox]:hover{border-color:var(--blue)}input[type=checkbox]:checked{background:var(--green);border-color:var(--green)}
+input[type=checkbox]:checked:after{content:"";width:9px;height:4px;border:2px solid white;border-width:0 0 2px 2px;transform:rotate(-45deg) translate(1px,-1px)}
+.job:has(input:checked) .jobname{color:var(--muted);text-decoration:line-through;text-decoration-color:#92a5bf}
+summary{list-style:none}summary::-webkit-details-marker{display:none}
+.job summary{display:flex;align-items:center;gap:10px;min-height:23px;font-weight:600;font-size:14.5px}.job summary:hover{color:var(--c)}
+.jobname{flex:1}.timing{font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap}
+.caret{transition:transform .15s;color:#7a89a4}details[open]>summary .caret{transform:rotate(180deg)}
+.job details p{color:#455775;font-size:14px;margin-top:8px;line-height:1.62}
+.deliver{margin:0 20px 18px;background:var(--bg);font-size:13px;line-height:1.55;padding:10px 12px;gap:7px;border-radius:9px;color:var(--c);display:flex;align-items:flex-start}.deliver svg{margin-top:2px}
+.joint{margin-top:18px;display:grid;grid-template-columns:1.22fr minmax(280px,.78fr);gap:26px}
+.joint h3{margin:10px 0 8px}.joint p,.bodytext{font-size:14px;line-height:1.65;color:#465a77}
+.notice{background:#fff7e9;border:1px solid #fae5c2;color:#774811;font-size:14px;padding:14px 18px;display:flex;gap:12px;align-items:flex-start;line-height:1.65;border-radius:12px;margin-top:16px}.notice svg{margin-top:3px}
+label.field{font-size:13px;font-weight:650;display:block}
+textarea,input[type=text],select{background:#fff;border-radius:9px;padding:10px 12px;border:1px solid #ccd7e7;font:inherit;font-weight:400;min-width:0;width:100%;display:block;line-height:1.5;font-size:14px}
+textarea{min-height:92px;resize:vertical;margin-top:7px}::placeholder{color:#7787a0}
+.tick{font-size:14px;font-weight:600;display:flex;align-items:start;gap:10px;line-height:1.55}
+.joint .tick{margin-top:14px}.endbar{margin:18px 0 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.subtle{color:var(--muted);font-size:14px}.link{color:var(--blue);font-size:14px}
+.prior{margin-top:20px;padding:15px 20px;font-size:14px}.prior summary{gap:9px}.prior summary b{flex:1}.prior p{margin:10px 0 0;color:var(--muted)}
+footer{margin-top:34px;padding:19px 0 30px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.tone{color:var(--green)}.caption{font-size:11.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.colhead{margin:0 0 17px}.colhead p{color:var(--muted);margin-top:5px;font-size:14px}
+.flowlist{overflow:auto}.flowlist table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px}.flowlist th,.flowlist td{text-align:left;padding:11px 14px;border-bottom:1px solid #e6ecf5}.flowlist th{background:#f4f7fc;font-weight:600;color:#52627a}.flowlist tr:last-child td{border-bottom:0}
+.case{display:grid;grid-template-columns:1fr 155px minmax(200px,.68fr);gap:16px;align-items:center;padding:17px 0}.case+.case{border-top:1px solid var(--line)}.case p{margin-top:6px}.case input,.case select{margin-top:7px}
+.case .status{display:block;margin-top:4px;font-size:12.5px;font-weight:600;color:var(--muted)}.status.ok{color:var(--green)}.status.bad{color:#b14919}
+.checklist{display:grid;gap:0;margin:10px 0 15px}.checklist .tick{padding:13px 0;border-bottom:1px solid #e9edf4}
+.checklist small{display:block;font-weight:400;margin-top:4px}.checklist input:checked+span{color:var(--green)}
+.step{display:grid;grid-template-columns:46px 1fr;gap:8px;margin-top:16px}.step b{color:var(--blue)}
+ol,ul{padding-left:21px;margin:10px 0 0}li+li{margin-top:7px}
+dialog{width:min(480px,93vw);max-height:90vh;overflow:auto;color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 25px 80px #0b205635}dialog::backdrop{background:#08193e75}
+dialog p{font-size:14px;color:var(--muted);margin:12px 0 18px}dialog .btn{width:100%;margin-top:10px}.msg{display:block;color:#9b4217;font-size:13px;margin-top:10px}
+#toast{z-index:10;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:10px 20px;color:#fff;background:#102346;border-radius:10px;box-shadow:var(--shadow);font-size:14px;max-width:90vw}
+#printout{display:none}
+/* # Dev: giữ đủ sáu mốc trên màn hình nhỏ. Khi in, trải cả sáu ngày thay vì chỉ ngày đang mở. */
+@media(max-width:1030px){
+  .wrap{width:94%}.nav{gap:18px;margin-left:15px}.heroText{padding:27px 26px;width:68%}.heroArt{right:-4%;width:46%}
+  .meta span+span{margin-left:12px;padding-left:12px}.hero p{font-size:15px}.day{padding:13px 11px}.day .weekday{display:none}.day .label{font-size:13px}
+  .job summary{font-size:14px;gap:6px}.rolehd{padding:15px}.jobs{padding:0 15px}.deliver{margin:0 15px 15px}
+}
+@media(max-width:825px){
+  .heroArt{width:44%;opacity:.74;right:-7%}.heroText{width:78%}.timeline{grid-template-columns:repeat(3,1fr);gap:9px}
+  .day .weekday{display:inline}.day .label{margin:5px 0 9px}.day .date{font-size:17px}.day{padding:10px 13px}
+  .bar{height:auto;flex-wrap:wrap;padding-top:13px;gap:6px}.nav{margin:0;height:46px;order:3;width:100%;flex-basis:100%;justify-content:space-around}
+  .pair,.joint{grid-template-columns:1fr}.pair{gap:14px}.joint{gap:19px}.case{grid-template-columns:1fr 1.5fr}.case>div:first-child{grid-column:1/-1}
+  .rolehd{padding:16px 19px}.jobs{padding:0 19px}.deliver{margin:0 19px 17px}.focus{align-items:flex-start}.focus h2{font-size:20px}
+}
+/* # Dev: dành khoảng trống cho sơ đồ ở màn hình trung bình, giữ các vạch tiến độ thẳng hàng. */
+@media(min-width:601px) and (max-width:1030px){
+  .hero p{max-width:83%}.heroArt{right:-3%}
+  .day{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0}.segments{margin-top:auto}
+}
+@media(max-width:600px){
+  .wrap{width:calc(100% - 30px)}.hero{border-radius:15px;margin:16px 0 20px}.heroText{width:100%;padding:22px 18px}.heroArt{opacity:.21;right:-18%;width:80%;height:98%}
+  .hero p{font-size:14px;max-width:95%;line-height:1.55}.eyebrow{font-size:10px;letter-spacing:1px}.eyebrow:before{width:14px}
+  .meta{margin-top:15px;font-size:12px;row-gap:10px}.meta span{gap:5px}.meta span+span{padding-left:9px;margin-left:9px}
+  .meta .hours{display:none}.brand{font-size:21px}.brand svg{width:26px}.btn{padding:7px 11px}.nav{gap:12px;justify-content:space-between}.nav button{font-size:13px;gap:5px}
+  h1{font-size:29px;max-width:380px}.progress{font-size:13px;gap:7px}.progress .track{width:55px}.planhead{margin-bottom:12px;gap:8px}
+  h2{font-size:19px}.planhead h2{font-size:18px}.timeline{gap:7px;margin-bottom:20px}.day .weekday{display:none}.day{padding:10px 9px;border-radius:10px}.day .label{font-size:12px;line-height:1.35;min-height:32px;margin:6px 0 7px}.day .date{font-size:16px}
+  .day .spread{gap:4px}.marker{width:14px;height:14px}.focus{flex-wrap:wrap;gap:8px}.focus h2{font-size:19px}.focus p{font-size:14px}
+  .rolehd h3{font-size:16px}.rolehd{padding:14px}.who{gap:10px}.jobs{padding:0 14px}.job{gap:8px}.timing{font-size:11px}.job summary{gap:5px}
+  .tag{font-size:11px;padding:4px 8px}.tile{width:36px;height:36px}.deliver{margin:0 14px 14px}.pad{padding:17px 15px}.prior{padding:13px 14px}.prior summary b{font-size:13px}
+  .endbar{flex-wrap:wrap}.endbar button{font-size:13px}.case{grid-template-columns:minmax(110px,.8fr) 1.2fr;gap:10px}.case input,.case select{padding:8px}
+  footer .spread{flex-wrap:wrap}.notice{padding:13px 14px}.colhead{align-items:start;flex-wrap:wrap}
+}
+@media(max-width:380px){.progress .track,.nav svg{display:none}.tools{gap:6px}.btn{font-size:13px}.day{padding:9px 7px}.day .label{font-size:11px}.meta{font-size:11px}.meta span+span{margin-left:7px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@page{size:A4;margin:14mm}
+@media print{
+  body{background:white;font:10pt/1.36 "Segoe UI",Arial,sans-serif;color:#152442}
+  body>*:not(#printout){display:none!important}#printout{display:block}
+  .sheet{break-after:page;overflow-wrap:anywhere}.sheet:last-child{break-after:auto}.sheet h2{font-size:18pt;margin-bottom:10px}
+  .sheet h3{font-size:13pt;margin:13px 0 6px}.sheet h4{margin:7px 0 2px;font-size:11pt}.sheet p{margin:4px 0}.sheet section{break-inside:avoid}
+  .sheet .stamp{padding-bottom:9px;border-bottom:1px solid #adc0db;color:#335796;margin-bottom:13px;font-size:10pt;font-weight:600}
+}
+/* # Dev: thêm phần đối chiếu, yêu cầu cho Codex và bảng S6. Cùng một tệp cho hai máy. */
+.nav{gap:clamp(13px,2vw,27px);margin-left:clamp(6px,2.5vw,35px)}
+.day{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0}
+.segments{margin-top:auto}
+.ai{margin-top:17px;border-color:#cfdafa;background:linear-gradient(110deg,#f7faff,#fff)}
+.ai h3{color:#214eb3;font-size:17px}.ai p{margin:10px 0 13px}
+.prompt{margin-top:10px;font-size:13px;color:#516789}.prompt summary{width:fit-content}.prompt textarea{font-size:13px}
+.origrow{border-top:1px solid var(--line);padding:17px 0}
+.mapgrid,.meterFoot{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.mapentry{min-width:0}.mapentry summary{margin-top:6px;justify-content:flex-start}
+.mapentry p{font-size:14px;color:var(--muted);margin-top:7px}
+.mapentry:nth-child(2){border-left:1px solid var(--line);padding-left:22px}
+.mapentry:first-child .caption{color:var(--blue)}.mapentry:nth-child(2) .caption{color:var(--green)}
+.eventnote{padding:10px 13px;background:var(--warm);color:var(--orange);margin-top:12px;border-radius:9px}
+.scopegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;border-top:1px solid var(--line);margin-top:18px;padding-top:18px}
+.scopegrid .caption{color:var(--blue)}.scopegrid h3{font-size:17px;margin:4px 0 8px}
+.benchline{display:flex;align-items:center;background:var(--sky);color:#194db2;padding:15px 17px;border-radius:11px;font-size:14px;gap:18px;flex-wrap:wrap}
+.benchline .track{flex:1;min-width:110px;background:#ccdcf8}
+.meterRow{display:grid;grid-template-columns:143px 1fr 1fr 1fr 1fr 2fr;align-items:center;gap:14px;padding:18px 0;border-bottom:1px solid var(--line)}
+.meterRow h4{margin-bottom:6px}.meterRow .tick{font-size:13px;gap:6px}.meterRow input[type=text],.meterFoot input{margin-top:5px}
+.meterFoot{margin:19px 0 14px}.meterFoot .small{margin-top:5px}
+@media(max-width:1030px){
+ .nav{margin-left:6px;gap:15px}.nav button{font-size:13px;gap:5px}
+ .meterRow{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .meterRow>div{grid-column:1/-1;display:flex;gap:18px}
+ .meterRow>label:last-child{grid-column:1/-1}
+}
+@media(min-width:826px) and (max-width:940px){.nav svg{display:none}.rolehd h3{font-size:16px}}
+@media(max-width:825px){
+ .nav{margin:0;gap:8px}
+ .mapgrid,.scopegrid{grid-template-columns:1fr;gap:17px}
+ .mapentry:nth-child(2){padding:0;border:0}
+ .rolehd .tag{display:none}
+}
+@media(max-width:600px){
+ .nav svg{display:none}.nav{gap:3px}.nav button{font-size:12.5px}
+ .meterRow{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .meterFoot{grid-template-columns:1fr}.ai .spread{gap:12px}
+ .benchline{gap:9px}.benchline .track{flex-basis:100%}.mapentry .caption{font-size:10px}
+}
+@media(max-width:355px){.nav button{font-size:11.5px}}
+@media print{.sheet h3{margin:9px 0 4px;font-size:12pt}.sheet h4{font-size:10pt;margin:5px 0 2px}.sheet p{font-size:9pt;margin:3px 0}.sheet .stamp{margin-bottom:10px}.sheet h2{font-size:16pt}}
+</style>
+</head>
+<body>
+<!-- # Dev: không liên kết trạng thái với roadmap cũ hay cổng cuộc thi. -->
+<header class="top"><div class="wrap bar spread">
+<div class="brand"><svg width="30" height="32" viewBox="0 0 30 32" fill="#225df0" aria-hidden="true"><path d="M1 8 14 1v8L8 12v14l-7-4zm28 16-13 7v-8l6-3V6l7 4z"/><path d="m10 13 10-6v12l-10 6z" opacity=".68"/></svg>Netlint</div>
+<nav class="nav" aria-label="Các mục của kế hoạch">
+<button data-page="plan" data-icon="road">Lộ trình</button>
+<button data-page="scope" data-icon="scope">Phạm vi</button>
+<button data-page="tests" data-icon="flask">Kiểm thử</button>
+<button data-page="bench" data-icon="chart">Đo S6</button>
+<button data-page="submit" data-icon="file">Hồ sơ</button>
+</nav>
+<div class="tools">
+<button class="iconbtn" data-icon="print" id="print" title="In cả 6 ngày và hồ sơ" aria-label="In toàn bộ kế hoạch"></button>
+<button class="btn" data-icon="save" id="backup" aria-haspopup="dialog">Dữ liệu<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+</div>
+</div></header>
+<main class="wrap">
+<section class="hero">
+  <div class="heroText">
+    <div class="row eyebrow">HUTECH IT Got Talent 2026 · Vòng sơ loại</div>
+    <h1>Netlint v1 trong 6 ngày</h1>
+    <p>Hoàn tất S1–S8, dashboard và phép đo Full/Selective. Phát hành ngày 20/12.</p>
+    <div class="meta"><span data-icon="date">15 – 20/12/2026</span><span class="hours" data-icon="users">2 người × 4 giờ/ngày + Codex</span><span class="deadline" data-icon="flag">Hạn nộp 21/12</span></div>
+  </div>
+  <svg class="heroArt" viewBox="0 0 540 230" aria-hidden="true" fill="none" preserveAspectRatio="xMidYMid meet">
+    <defs>
+      <pattern id="grid" width="64" height="32" patternUnits="userSpaceOnUse">
+        <path d="M0 0 64 32M64 0 0 32" stroke="#80b9ff" stroke-width=".55" opacity=".42"/><circle r="1.4" fill="#a1dcff" opacity=".7"/>
+      </pattern>
+      <linearGradient id="fade"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/></linearGradient>
+      <mask id="mesh"><rect x="-60" y="-60" width="660" height="350" fill="url(#fade)"/></mask>
+      <linearGradient id="front" x2="0" y2="1"><stop stop-color="#4286ff"/><stop offset="1" stop-color="#1844bc"/></linearGradient>
+      <linearGradient id="lid" x1=".1" y1="0" x2=".86" y2=".95"><stop stop-color="#b7e2ff"/><stop offset=".56" stop-color="#679fff"/><stop offset="1" stop-color="#467bf1"/></linearGradient>
+      <linearGradient id="shield" x1=".07" y1=".03" x2=".83" y2=".94"><stop stop-color="#acfff8"/><stop offset=".45" stop-color="#35e5d9"/><stop offset="1" stop-color="#09a8c8"/></linearGradient>
+      <linearGradient id="deep" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#287bf1"/><stop offset="1" stop-color="#092690"/></linearGradient>
+      <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+      <g id="rack" stroke-linejoin="round" stroke-width=".9">
+        <path d="M-52 0 0 26 52 0V15L0 41-52 15Z" fill="url(#front)" stroke="#7bbaff"/>
+        <path d="M0 26 52 0V15L0 41Z" fill="#133fae" stroke="#5997fa"/>
+        <path d="M-52 0 0-26 52 0 0 26Z" fill="url(#lid)" stroke="#bcdeff"/>
+        <path d="m-42 0 42-21L42 0 0 21Z" stroke="#d4eaff" opacity=".57"/>
+        <path d="m-44 11 19 9.5" stroke="#9cfeff" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="m-14 26 2 1m3 1.5 2 1" stroke="#b7faff" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="m9 29 33-16.5" stroke="#3e76df" stroke-width="4" stroke-dasharray="2 3"/>
+      </g>
+      <g id="node">
+        <path d="M-71 8 0-28 71 8 0 44Z" fill="#071e6f" opacity=".64" filter="url(#blur)"/>
+        <path d="M-67 0 0-34 67 0 0 34Z" fill="#1141ae" stroke="#60aaff"/>
+        <path d="M-59 0 0-29 59 0 0 29Z" stroke="#a4e4ff" stroke-width="1.5"/>
+        <use href="#rack" y="-20"/><use href="#rack" y="-40"/><use href="#rack" y="-60"/>
+      </g>
+      <g id="light"><circle r="6" fill="#4af2f9" filter="url(#blur)"/><circle r="3" fill="#baffff" stroke="#49f6fd"/></g>
+    </defs>
+    <g mask="url(#mesh)"><rect x="-60" y="-60" width="660" height="350" fill="url(#grid)"/>
+    <g stroke="#5f9fff" stroke-width="1.2" opacity=".75"><path d="m-20 149 86-43 76 38-130 65M26 32 106 72 228 11 402 98 560 19M189 249l-88-44 64-32M360 252l202-101M414 76l130 65M289 206l117-59 140 70M114 10l53 26 80-40"/></g></g>
+    <g stroke="#419aff" stroke-linejoin="round" stroke-width="1.5"><path d="M36 81 151 139 285 72 422 140 554 74M135 144l-88 44M427 144l130 65M284 74 436-2M278 79 113-4"/><path d="M140 130 283 202 427 130M282 67v126" stroke="#76f4fe" stroke-width="2"/><path d="M140 142 283 214 427 142" stroke-dasharray="5 5"/></g>
+    <use href="#light" x="78" y="102"/><use href="#light" x="200" y="114"/><use href="#light" x="348" y="103"/><use href="#light" x="480" y="111"/><use href="#light" x="189" y="155"/><use href="#light" x="369" y="159"/><use href="#light" x="359" y="36"/>
+    <g transform="translate(283 82) scale(.72)"><use href="#node"/></g>
+    <g transform="translate(138 135) scale(.93)"><use href="#node"/></g>
+    <g transform="translate(426 135) scale(.93)"><use href="#node"/></g>
+    <path d="m200 177 85-42 85 42-85 43Z" fill="#0c216d" opacity=".6" filter="url(#blur)"/>
+    <g transform="translate(284 164) scale(1.43 .98)"><use href="#rack" y="2"/><use href="#rack" y="-10"/></g>
+    <path d="m218 155 65-32 65 32-65 32Z" stroke="#b8ffff" stroke-width="1.5"/>
+    <ellipse cx="284" cy="154" rx="33" ry="8" fill="#1646c7" opacity=".55" filter="url(#blur)"/>
+    <g transform="translate(283 107)">
+      <path d="M-45-29Q-23-31 0-46L44-29 49-25V-3Q49 33 6 56L0 54Q-45 33-45-3Z" fill="#197cae" stroke="#38d8ec"/>
+      <path d="M-45-29Q-20-32 0-47Q20-32 45-29V-4Q45 31 0 54Q-45 31-45-4Z" fill="url(#shield)" stroke="#c5fffb" stroke-width="2"/>
+      <path d="M-36-21Q-17-24 0-36Q17-24 36-21V-3Q36 24 0 44Q-36 24-36-3Z" fill="url(#deep)" stroke="#127eb6" stroke-width="2"/>
+      <path d="M-32-18Q-14-22 0-31Q14-22 32-18V-3Q32 21 0 39Q-32 21-32-3Z" stroke="#83ecff" opacity=".7"/>
+      <path d="M-17 0-5 12 18-12" stroke="#bffffb" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g stroke="#b6eaff" stroke-linecap="round"><path d="M162 25h8m-4-4v8M389 42h8m-4-4v8M68 140h6m-3-3v6M463 184h6m-3-3v6M115 187h6m-3-3v6"/></g>
+  </svg>
+</section>
+<noscript>Hãy bật JavaScript để xem lịch theo ngày và ghi tiến độ.</noscript>
+<div id="view"></div>
+<footer><div class="spread"><span class="row" id="saved"></span><span>Netlint · Bảng A, Nhóm 2 · Giờ Việt Nam</span></div></footer>
+</main>
+<dialog id="dataBox" aria-labelledby="dataTitle">
+  <div class="spread"><h2 id="dataTitle">Dữ liệu tiến độ</h2><button class="iconbtn" aria-label="Đóng" data-icon="close" id="close"></button></div>
+  <p>Mỗi trình duyệt lưu một bản riêng. Cuối buổi, một người xuất JSON và chuyển cho người kia. Dữ liệu không tự đồng bộ qua mạng.</p>
+  <button class="btn blue" id="download" data-icon="down">Xuất tiến độ JSON</button>
+  <button class="btn" id="load" data-icon="up">Nhập tiến độ từ tệp</button>
+  <input type="file" accept=".json,application/json" id="upload" hidden>
+  <div id="importPanel" hidden><p id="summary"></p>
+  <label class="field">Phần cần nhập<select id="scope"><option value="dev">Chỉ công việc Developer</option><option value="net">Chỉ công việc Network</option><option value="shared">Codex, ghép nhóm, ghi chú, kiểm thử, S6 và hồ sơ</option><option value="all">Tất cả tiến độ</option></select></label>
+  <p>Nhập sẽ thay thế phần đã chọn. Hãy xuất bản hiện tại trước nếu muốn giữ lại.</p>
+  <button class="btn blue" id="apply">Xác nhận nhập</button></div>
+  <span class="msg" id="message" role="alert"></span>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<div id="printout"></div>
+<script>
+// # Dev: giữ mã nguồn nhiệm vụ của roadmap 27 ngày để tra cứu trên từng máy ngay cả khi ngoại tuyến.
+const original=[
+  ["Chốt hợp đồng v1 & đăng ký","3.5","P0","contracts/v1 và biên nhận bước đầu","Hai bên đọc cùng fixture, ID trùng bị từ chối. Có xác nhận hoặc ghi trở ngại cần liên hệ BTC."],
+  ["Chốt luồng mạng & chuẩn bị VM","3.5","P0","Sơ đồ IP, VM và fixture đã duyệt","Hai bên ký cùng bản v1. Docker chạy container thử, VM giới hạn 4 GB, ghi RAM trống."],
+  ["Parser và diff theo ID","3.5","P0","diff.py, pytest và bản mô tả","Đổi thứ tự không sinh diff. Xóa F3 vẫn giữ đích cũ. Bản mô tả có phạm vi và cách đo."],
+  ["Dựng mạng Compose","3.5","P0","compose.yaml và danh sách image","Kiểm tra IP từ trong từng namespace, không trùng bridge gateway, không publish cổng DB. Listener sẵn sàng."],
+  ["Đồ thị dịch vụ đầu tiên","3.5","P0","impact.py, test F3 và nhật ký hồ sơ","Bỏ F3 vẫn tìm thấy API và Web qua đồ thị cũ. Có trạng thái nộp hoặc mục cần theo dõi."],
+  ["Định tuyến và biên chính sách","3.5","P0","init-net, ruleset và log baseline","T1–T3 tới đúng listener, T4 bị chính fw chặn. Kiểm tra không có đường tắt qua host."],
+  ["Nối luồng CLI đầu tiên","3.5","P0","validate CLI và log tích hợp","Chạy thật S1 trả 1, baseline trả 0, runner vắng trả 2. Có diff, impact, probe và quyết định trong một lượt."],
+  ["Runner TCP và reset lab","3.5","P0","runner v1 và log T3","T3 đổi kết quả khi bỏ F3, khôi phục chạy lại được. Timeout hạ tầng tách khỏi lỗi chính sách."],
+  ["Kiểm tra ý định độc lập","3","P0","policy.py và bộ test S1/S2","Mở Web → DB sinh vi phạm ngay cả khi probe bị thiếu. Dữ liệu lỗi không thể cho PASS."],
+  ["Bằng chứng luồng cấm","3","P0","6 probe, evidence và fixture S2","DB chết không được coi là bằng chứng DENY. S2 ghi nhận kết nối trái phép trong lab."],
+  ["Chọn test theo phụ thuộc","3.5","P0","select.py, trace và unit test","S1 chọn T1–T6 theo phạm vi lan truyền. Thiếu ánh xạ hợp lệ chuyển full. Đổi hẹp F2 không kéo T3."],
+  ["Gate trên máy và ca hợp lệ","3","P0","Makefile, fixture và transcript","Lỗi 1 hoặc 2 đều chặn bước sau. Chỉ 0 mới ghi dấu deploy giả. Ghi SHA, không cần Internet."],
+  ["Báo cáo một trang","3.5","P0","GET /v1/runs/{id} và trang kết quả","Mở offline trong VM, phân biệt Pending, skipped và FAIL. Không chèn HTML từ log."],
+  ["Ca route và Docker","3.5","P0","Hai fixture và nhật ký reset","Phân biệt mất route với lỗi attach. Có kiểm tra listener nội bộ và đường trở lại sau reset."],
+  ["Đối chiếu end-to-end","3","P0","Biên bản tích hợp và issue ưu tiên","Mỗi ca có bằng chứng hoặc blocker ghi rõ. Không có ca lỗi được mở gate."],
+  ["Chạy sạch và đo tài nguyên","3","P0","Raw logs, manifest và hướng dẫn reset","Mỗi ca bắt đầu từ cùng baseline, khôi phục được. Nếu vượt 6 GB phải giảm lab trước khi duyệt."],
+  ["Đóng gói prototype","3","P0","Tag, ảnh và bản mô tả cuối","Có thể trình diễn thay đổi → diff → tác động → test → gate thật, truy ra SHA. Đã kiểm tra trạng thái hồ sơ."],
+  ["Nghiệm thu prototype","3","P0","Checklist offline và bản sao lab","Reset hai lượt liên tiếp không làm sai baseline. Video có kết quả thật và đúng phiên bản."],
+  ["Xác nhận hồ sơ sơ tuyển","2","P0","Biên nhận và snapshot hồ sơ","Đúng Bảng A, Nhóm 2, đủ hai người. Có xác nhận hợp lệ, không chỉ email cấp tài khoản."],
+  ["Rà hồ sơ và cài đo","2.5","P0","Bản kiểm tra và log thô có timestamp","Đối chiếu được tên đội, file và số liệu. Mỗi run có ID riêng, thời gian không âm."],
+  ["Đối chiếu Full và Selective","3.5","P0","compare.py và bảng S6","Bộ test tổng hợp kiểm tra mẫu số 0 trả N/A, phát hiện test lỗi bị bỏ qua, giữ cả thời gian chọn."],
+  ["Chạy thử phép đo S6","3.5","P0","CSV pilot và log đầy đủ","Có ít nhất một cặp hợp lệ cho mỗi ca hoặc ghi blocker. Không trộn dữ liệu thử vào đợt chính."],
+  ["Khóa bản demo bán kết","3","P0","v0.2, deck PDF và kịch bản","Thực hiện được S1 → sửa → S5, chỉ ra vì sao gate đổi. Không đưa kết luận chưa đo."],
+  ["Diễn tập khi mất mạng","3","P0","Bản sao USB và checklist thiết bị","Từ VM đã cache có thể demo không cần tải. Khi lab hỏng mở được video đã ghi đúng nhãn."],
+  ["Trực bán kết & nhận góp ý","3","P0","Sổ câu hỏi và phiên bản trình bày","Ghi rõ lịch xác nhận, người trả lời, câu hỏi còn mở và tiêu chí xử lý."],
+  ["Vận hành phiên bán kết","3","P0","Nhật ký phiên hoặc buổi tập","Có bản dự phòng truy cập được, giữ nguyên tag đang thi, ghi nhận lỗi phát sinh."],
+  ["Kiểm tra selector khi xóa cạnh","3","P1","Bộ test cạnh biên","Duyệt kết thúc, còn đường tác động cũ, bất định dẫn đến full kèm lý do."],
+  ["Ổn định runner","3","P1","Bảng phân loại ERROR","Hỏng môi trường đóng gate và không tính thành công cho deny. Reset sau ngắt chạy lại được."],
+  ["Lịch sử tối giản","2.5","P2","SQLite hoặc thư mục runs/","Tra lại hai run khác SHA không ghi đè nhau. Chỉ mục tái tạo được từ JSON."],
+  ["Đóng băng bộ fixture","2.5","P1","manifest.lock và fixture v1","Checkout cùng tag dựng đúng IP và sáu probe, không phụ thuộc DNS ngoài."],
+  ["Truy vết quyết định chọn","3","P1","Bảng giải thích selector","Từng test đã chọn có nguyên nhân. Không gọi node có nguy cơ là node đã hỏng."],
+  ["Kiểm chứng đường gói tin","3","P1","Bảng đường đi đã kiểm","Mỗi luồng có đường thuận, đường về và bằng chứng qua fw hoặc giải thích ngoại lệ."],
+  ["Kiểm tra mất dữ liệu","3","P1","Contract tests và thông báo lỗi","Không trả PASS với kết quả thiếu, sai phiên bản hoặc khác run_id."],
+  ["Tự động hóa chuỗi benchmark","3","P1","bench.sh và manifest thứ tự","Không ghi đè mẫu, reset lỗi đánh dấu cặp vô hiệu, dừng an toàn."],
+  ["Khóa phương pháp đo","2.5","P1","protocol.md và script kiểm tra","Không thay ngưỡng theo kết quả. Có thể tái tạo bảng từ log gốc."],
+  ["Kiểm tra độ lặp lại","2.5","P1","Biên bản readiness","Nếu baseline dao động thì ghi blocker và ngừng thu mẫu. Có dấu thời gian và cấu hình máy."],
+  ["Tổng hợp phản biện bán kết","2","P0","Danh sách quyết định chung","Đã đối chiếu kênh công bố, có người xử lý và hạn. Chỉ theo lịch chung kết nếu được chọn."],
+  ["Chốt môi trường chung kết","2","P0","Snapshot và nhật ký thay đổi","Khôi phục được bản bán kết. Không thay image giữa các cặp đo."],
+  ["Sửa lỗi ưu tiên cao nhất","3","P0","Bản đo và test hồi quy","Test lỗi cũ qua, S1/S2 vẫn chặn, S5 vẫn mở. Không mở rộng phạm vi."],
+  ["Rà baseline trước đo","3","P0","Phiếu baseline và hash","Mọi probe đúng kỳ vọng, không còn kết nối cũ. Nếu lệch dừng đo."],
+  ["Đo và kiểm soát dữ liệu","3.5","P0","Bảng cặp và danh sách loại","Đủ trường cho từng cặp đã nhận. Không bỏ cặp chỉ vì Selective chậm hơn."],
+  ["Thu mẫu Full và Selective","3.5","P0","Raw JSON/CSV và metadata","Có số mẫu thực theo ca, log gốc, lý do dừng hoặc chạy lại. Không tự điền mẫu thiếu."],
+  ["Phân tích kết quả","3","P0","Bảng số liệu kèm giới hạn","Từng giá trị dẫn về run gốc. Có N/A khi thiếu mẫu. Sai âm kích hoạt full bắt buộc."],
+  ["Xác minh ngoại lệ","3","P0","Báo cáo điều tra sai lệch","Ghi rõ nguyên nhân biết được, điều chưa chắc và quyết định dùng full."],
+  ["Hoàn thiện báo cáo kỹ thuật","3","P1","Báo cáo cùng nguồn và NOTICE","Tách giả thuyết khỏi kết quả, giữ số lần thực, không tuyên bố bao phủ tuyệt đối."],
+  ["Runbook một trang","3","P1","Runbook và checklist","D có thể vận hành theo tài liệu không cần mạng ngoài hay lệnh ngoài kịch bản."],
+  ["Khóa release chung kết","3","P0","Tag v1-demo và thư mục offline","Tag khớp log trình diễn, đọc được báo cáo khi tắt mạng và không nhúng bí mật."],
+  ["Kiểm tra gói phát hành","3","P0","Biên bản release và bản sao USB","S1 chặn, S5 mở sau reset. Không pull image, không phụ thuộc dịch vụ ngoài."],
+  ["Luyện bảo vệ theo giờ","3","P0","Deck cuối và danh sách Q&A","Hai lượt đúng giờ. Giải thích được một lựa chọn test và một trường hợp bỏ sót."],
+  ["Diễn tập sự cố","3","P0","Video, ảnh và kịch bản B","Mở được bản dự phòng trong 30 giây, nói rõ đây là dữ liệu đã ghi."],
+  ["Dự phòng và rà soát cuối","2","P0","Phiếu sẵn sàng và bản PDF","Hai người duyệt cùng một phiên bản, không còn liên kết bắt buộc cần mạng."],
+  ["Niêm phong lab offline","2","P0","Máy, sạc, cáp, USB và VM","Có đủ hai phương án trình chiếu độc lập. Không để candidate lỗi làm mặc định."],
+  ["Bảo vệ tại chung kết","4","P0","Phần bảo vệ và ghi chú hội đồng","Đúng thời lượng được giao. Nêu rõ phần tự xây và nguồn dữ liệu đo thực tế."],
+  ["Demo và giải trình mạng","4","P0","Demo hoặc bản ghi được ghi nhãn","Hội đồng thấy thay đổi, đường ảnh hưởng và quyết định gate. Kết thúc lab an toàn."]
+];
+// # Dev: 3 giờ riêng, 30 phút ghép nhóm và 30 phút dự phòng cho mỗi người mỗi ngày.
+const days=[
+  {
+    "label": "CLI & mạng thật",
+    "title": "Chạy S1 từ đầu đến cuối trên VM Netlint",
+    "desc": "Mốc tối nay là một lệnh chạy thật, giải thích được ảnh hưởng của F3 và khôi phục được cấu hình gốc.",
+    "dev": [
+      [
+        "Chốt giao diện CLI và runner",
+        35,
+        "Đọc lại diff F3, chốt manifest v1 với Network ngay đầu buổi. Dùng run_id, revision, SHA, selected và timeout_ms. Kiểm tra cổng nộp, giờ đóng, loại tệp và quyền truy cập của đội."
+      ],
+      [
+        "Duyệt đồ thị và kiểm thử xóa F3",
+        65,
+        "So đồ thị cũ với mới. Duyệt BFS có visited, lưu đường F3 → T3 → postgres → orders → http. Hiển thị DB → API → Web là phạm vi ảnh hưởng tiềm năng."
+      ],
+      [
+        "Nối CLI, bằng chứng và mã thoát",
+        80,
+        "Gọi runner bằng argv, giới hạn 90 giây mỗi lượt. Đối chiếu ID, version, revision và run_id. Ghi JSON nguyên tử theo lượt. Phân biệt mã của runner và gate. Chạy lại bộ 113 test nền và test mới."
+      ]
+    ],
+    "net": [
+      [
+        "Xác nhận lab và đường đi hai chiều",
+        65,
+        "Kiểm tra lab/verify.py trong VM Netlint hiện có. Chỉ trong lab, cấu hình init-net cho r1 và fw, bật chuyển tiếp thay chế độ N02, xác nhận cả đường đi và về qua đúng interface."
+      ],
+      [
+        "Áp baseline và kiểm tra T1–T4",
+        60,
+        "Áp nftables trong namespace fw. Xác nhận T1–T3 tới dịch vụ, T4 có bằng chứng bị chặn. Ghi log địa chỉ nguồn, bộ đếm và listener. Không thay ruleset máy chủ."
+      ],
+      [
+        "Ghép runner T3 và phục hồi",
+        55,
+        "Đo API → DB từ đúng nguồn trước và sau khi bỏ F3. Thời hạn mỗi phép 1.500 ms. stdout trả JSON, stderr ghi log. Phục hồi trong finally, xác minh lại T3 kể cả khi lỗi."
+      ]
+    ],
+    "ai": "Viết impact.py, lệnh validate, schema manifest và khung runner TCP có reset. Tái sử dụng parser, diff, contract hiện có. Thêm kiểm thử cho cạnh bị xóa, ID sai, runner vắng và phân biệt lỗi hạ tầng. Bàn giao lệnh chạy cùng danh sách tệp cần Dev và Network duyệt.",
+    "out": [
+      "impact.py · CLI · JSON v1 · test hồi quy",
+      "init-net · nftables · runner · log T3"
+    ],
+    "join": "Chạy baseline → S1 → khôi phục",
+    "accept": "Thấy F3 cũ và T3 đổi từ ALLOW sang bị chặn khi DB vẫn sẵn sàng. CLI trả 1 cho S1, trả 2 khi thiếu runner. Sau reset, T3 trở lại ALLOW. Chỉ kết luận baseline đầy đủ khi đủ sáu test.",
+    "risk": "Nếu S1 chưa chạy được, hai người xử lý đường về và reset trước. Giao Codex hoàn thiện các test độc lập bằng mẫu có nhãn. Không dùng dữ liệu mẫu để nghiệm thu lab."
+  },
+  {
+    "label": "Policy & selector",
+    "title": "Hoàn tất kiểm tra chính sách và hai chế độ chạy",
+    "desc": "Chạy đủ T1–T6. Cùng một candidate phải được kiểm tra chính sách toàn diện ở cả Full và Selective.",
+    "dev": [
+      [
+        "Duyệt policy và kiểm tra SHA",
+        60,
+        "So toàn bộ luật theo tuple, default drop, route bắt buộc và attachment. Nguồn policy và baseline phải độc lập với candidate. Phân biệt lỗi cấu hình được xác nhận và dữ liệu đầu vào không hợp lệ."
+      ],
+      [
+        "Kiểm tra selector và đường giải thích",
+        70,
+        "Xác nhận hợp đồ thị cũ/mới, chỉ mục tài nguyên → test, seed, parent và lý do từng lựa chọn. Luôn có T1, T4–T6. S1 chạy cả 6. S5 dự kiến chọn 5, không kéo ngược T3."
+      ],
+      [
+        "Duyệt gate và bước triển khai giả",
+        50,
+        "Chỉ tạo dấu triển khai khi exit 0, mọi bằng chứng hợp lệ, đã reset và SHA trùng khớp. Mã 1 và 2 đều chặn. Test thêm trường hợp SHA lệch, policy không hợp lệ, SKIPPED có số đo."
+      ]
+    ],
+    "net": [
+      [
+        "Đo baseline T1–T6 và đường gói tin",
+        75,
+        "Ghi tuyến đi, tuyến về và nguồn từng phép. Kiểm tra đích sẵn sàng và bộ đếm fw theo từng luồng cấm. Timeout đơn lẻ không chứng minh DENY. Cố định trạng thái trước mỗi lượt."
+      ],
+      [
+        "Dựng S2 và S5 từ baseline sạch",
+        60,
+        "S2 chỉ thêm F4 cho web → db TCP 5432 trong lab, P4 vẫn DENY. S5 chỉ đổi F2 thành F2b. Ghi tuple và hash của từng fixture. Xác nhận T4 ở S2 và T2 ở S5."
+      ],
+      [
+        "Chạy pipeline từ bản mã sạch",
+        45,
+        "Cùng Dev chạy make validate với Full và Selective cho S1, S2 và S5. Mỗi lượt dùng run_id mới, lưu log, kiểm tra dấu triển khai giả và xác nhận baseline sau reset."
+      ]
+    ],
+    "ai": "Viết policy.py, select.py, kiểm tra SHA, Makefile và kiểm thử lựa chọn. Tạo fixture S2, S5 để Network duyệt. Kiểm tra S1 luôn chạy đủ sáu probe, S5 bỏ T3 khi chỉ mục đủ. Bảo đảm lỗi chọn test dẫn về Full khi lab hợp lệ, còn lỗi xác thực hoặc reset dẫn tới ERROR.",
+    "out": [
+      "policy.py · select.py · make validate · gate",
+      "S2, S5 · log T1–T6 · bằng chứng DENY"
+    ],
+    "join": "So sánh S1, S2, S5 trên hai chế độ",
+    "accept": "Baseline đạt đủ sáu luồng. S1 sai T3, S2 sai T4, cả hai trả 1. S5 trả 0 và được triển khai giả lập. JSON luôn có đúng sáu dòng, test bỏ qua là SKIPPED với actual và ms bằng null.",
+    "risk": "Nếu Selective bỏ sót, dùng Full để bảo vệ quyết định trong lúc sửa. Ghi lỗi, thêm test tái hiện rồi kiểm tra lại cả hai chế độ. Giữ nguyên yêu cầu hoàn tất selector."
+  },
+  {
+    "label": "S1–S5 & dashboard",
+    "title": "Hoàn thiện dashboard, API, lịch sử và các ca lỗi mạng",
+    "desc": "Đến cuối ngày, người xem có thể mở bất kỳ lượt chạy nào và lần từ quyết định về đúng bằng chứng.",
+    "dev": [
+      [
+        "Kiểm tra API chỉ đọc và lịch sử",
+        60,
+        "FastAPI trên loopback. /v1/health trả 200 hoặc 503 theo kho dữ liệu. /v1/runs giới hạn 1–50. /v1/runs/{id} phân biệt 404 và 422. Thử tra hai SHA, xóa chỉ mục thử và dựng lại SQLite từ JSON."
+      ],
+      [
+        "Duyệt dashboard HTML/SVG ngoại tuyến",
+        70,
+        "Hiển thị diff, đồ thị ảnh hưởng, seed, đường dẫn, lý do chọn hoặc fallback, sáu test, static checks, thời gian, mã thoát và bằng chứng. Tách rủi ro khỏi lỗi đo được. Escape log, phân biệt PENDING, SKIPPED, FAIL và ERROR."
+      ],
+      [
+        "Kiểm thử S7, S8 và đồ thị biên",
+        50,
+        "S7 bỏ liên kết T2 trên S5, ép Full và ghi lý do. S8 kiểm tra runner vắng, ID thiếu, trùng, khác phiên bản, run_id và hash. Thử xóa node, đồ thị có chu trình, nhiều thay đổi cùng lượt."
+      ]
+    ],
+    "net": [
+      [
+        "Tạo S3 và xác minh T5",
+        65,
+        "Bỏ DATA khỏi R1 trên r1 trong lab. Kiểm tra T5 không tới fw do mất tuyến. Không ghi nhận đây là DENY đạt. Ghi nguồn, chiều về và xác minh T3 có đường trực tiếp riêng."
+      ],
+      [
+        "Tạo S4 và xác minh T2, T3",
+        65,
+        "Ngắt A1 của API trong lab. Kiểm tra tiến trình API còn sống qua loopback. Xác nhận lỗi do candidate bằng UNREACHABLE, nối lại đúng IP, kiểm lại T2 và T3. Lỗi dựng lab ngoài dự kiến là ERROR."
+      ],
+      [
+        "Thử gián đoạn và đo tài nguyên",
+        50,
+        "Thử thiếu namespace, listener không sẵn sàng, counter không tăng và dừng giữa lượt. Kiểm tra reset và phục hồi. Ghi thời gian khởi động nguội, CPU, đỉnh RAM và dung lượng VM."
+      ]
+    ],
+    "ai": "Hoàn thiện kho runs theo run_id, chỉ mục SQLite có thể tái tạo, REST chỉ đọc và dashboard HTML/SVG mở ngoại tuyến. Viết fixture S3, S4 cùng test S7, S8, kiểm tra dữ liệu thiếu và đồ thị biên. Không cấp Docker socket cho web. Sinh test API 200, 503, 404, 422 và truy vấn theo SHA.",
+    "out": [
+      "Dashboard · API đọc · lịch sử SQLite · S7/S8",
+      "S3, S4 · bảng lỗi runner · log phục hồi"
+    ],
+    "join": "Nghiệm thu tính năng trên S1–S5, S7 và S8",
+    "accept": "Cả hai đọc cùng run_id trên web và JSON. S1–S4 trả 1 đúng nguyên nhân, S5 trả 0. S3/S4 tự chạy Full. S7 giải thích lý do đổi về Full, S8 trả 2. Lượt hỏng không làm mất lịch sử trước đó.",
+    "risk": "Nếu giao diện chậm, chốt bảng dữ liệu và SVG đơn giản trước, giữ các chức năng tra cứu, giải thích và xuất báo cáo. Nếu reset chưa ổn, chưa bắt đầu đo S6."
+  },
+  {
+    "label": "Khóa mã & đo thử",
+    "title": "Khóa chức năng, chạy ngoại tuyến và thử quy trình S6",
+    "desc": "Đóng băng bản dùng để đo. Mỗi kịch bản có một cặp thử độc lập trước đợt thu mẫu chính.",
+    "dev": [
+      [
+        "Chạy hồi quy và chốt phiên bản",
+        60,
+        "Kiểm tra toàn luồng từ checkout sạch. Chốt v0.1 sau nghiệm thu S1–S5, ghi lỗi lớn nhất từ buổi phản biện nội bộ, viết test tái hiện rồi sửa. Nếu không có lỗi, kiểm lại bất biến gate. Chuẩn bị tag đo và bản v0.2."
+      ],
+      [
+        "Duyệt protocol.md và compare.py",
+        75,
+        "Chốt tiêu chí loại cặp trước khi xem số liệu. So sánh lỗi từng probe và gate, tỷ lệ fallback, trung vị và IQR của chênh lệch theo cặp. Kiểm tra mẫu số 0, cặp thiếu một lượt, thời gian âm, Selective chậm hơn và trường hợp bỏ sót."
+      ],
+      [
+        "Chuẩn bị báo cáo, slide và video",
+        45,
+        "Soạn khung báo cáo và deck PDF. Đưa mô tả, diagram, nguồn tham khảo, NOTICE và giới hạn vào đúng vị trí. Quay S1 → reset → S5 với SHA, thử xuất web thành HTML độc lập."
+      ]
+    ],
+    "net": [
+      [
+        "Khóa môi trường và thử khởi động nguội",
+        60,
+        "Ghi manifest.lock gồm Git SHA, SHA-256 fixture, image digest, timeout, VM, CPU và RAM. Kiểm tra cache khi tắt mạng, backup VM đã xác minh, chạy lại baseline hai lần. Giữ VM 4 GB nếu đủ, trần kế hoạch 6 GB."
+      ],
+      [
+        "Kiểm tra script đo và điều kiện dừng",
+        55,
+        "Chạy tuần tự, AB/BA theo cặp, reset giữa mọi lượt. Dùng đồng hồ đơn điệu từ parse qua reset. Thu CPU tích lũy, lấy mẫu RAM mỗi 200 ms, ghi peak VM riêng. Dừng nếu baseline lệch hoặc không thể phục hồi."
+      ],
+      [
+        "Chạy thử 5 cặp, mỗi ca một cặp",
+        65,
+        "Thực hiện Full và Selective cho từng ca S1–S5. Ghi 10 lượt thử vào thư mục pilot riêng. Kiểm tra log bất thường, tải nền và thời gian thực tế để chọn cửa sổ đo chính. Không cộng pilot vào số mẫu."
+      ]
+    ],
+    "ai": "Viết bench.sh hoặc trình điều phối tương đương, compare.py, protocol.md, manifest.lock và test tổng hợp kiểm mẫu. Bổ sung nhận diện cặp sai hash, thiếu reset, ghi đè run_id. Tạo khung báo cáo, deck và runbook từ dữ liệu thật sẵn có, để trống số liệu chưa có.",
+    "out": [
+      "v0.1 → v0.2 · protocol.md · compare.py · slide",
+      "manifest.lock · bench.sh · 5 cặp pilot"
+    ],
+    "join": "Duyệt điều kiện thu mẫu chính",
+    "accept": "Mỗi S1–S5 có một cặp pilot hợp lệ, số liệu truy về log. Hai người ký nhận quy trình, SHA và tình trạng baseline. Nếu thay mã sau pilot phải kiểm tra lại bản đo trước khi chạy chính.",
+    "risk": "Đo thời gian trung bình một lượt. Nếu 110 lượt không vừa lịch dự kiến, dùng thời gian dự phòng và bắt đầu đợt chính ngay khi bản đo đã khóa. Ghi riêng lượt thử và làm nóng, không rút bớt ca."
+  },
+  {
+    "label": "Đo & phân tích S6",
+    "title": "Thu 50 cặp hợp lệ và kiểm tra từng kết luận",
+    "desc": "Sáu ngày vẫn giữ mục tiêu 10 cặp đo mỗi ca. Dùng số liệu thật, bao gồm cả lần Selective chậm hơn hoặc phải chạy Full.",
+    "dev": [
+      [
+        "Theo dõi chất lượng dữ liệu",
+        55,
+        "Đối chiếu run_id, pair, seed, SHA và hash từng dòng. Không loại ngoại lệ chỉ vì kết quả xấu. Lưu log và lý do loại riêng. Khi phát hiện sai âm, khóa Full, điều tra và chạy lại trên phiên bản hợp lệ."
+      ],
+      [
+        "Phân tích từng cặp và sai lệch",
+        65,
+        "Tính n, trung vị, IQR, chênh lệch thời gian, CPU-s, peak MiB, số probe, tỷ lệ fallback, phát hiện S1–S4 và cảnh báo sai S5. Kiểm tra cả lỗi probe bị bỏ sót dù gate tĩnh vẫn chặn."
+      ],
+      [
+        "Hoàn tất báo cáo kỹ thuật",
+        60,
+        "Tạo bảng và biểu đồ từ raw JSON/CSV, gắn một cặp ví dụ với trace. Đối chiếu Netdryrun và các nguồn đã đọc, soát license và NOTICE. Ghi giới hạn, đánh dấu N/A nếu không đủ mẫu, không tuyên bố tăng tốc nếu không có bằng chứng."
+      ]
+    ],
+    "net": [
+      [
+        "Kiểm tra baseline trước khi chạy",
+        15,
+        "Đối chiếu lại SHA, image, CPU, RAM trống, listener và đủ T1–T6. Máy đo chuyên dụng, mức song song 1. Nếu lệch, dừng và ghi nguyên nhân."
+      ],
+      [
+        "Chạy 5 cặp làm nóng và 50 cặp đo",
+        145,
+        "Mỗi S1–S5 có một cặp làm nóng tách riêng rồi 10 cặp đo AB/BA. Để script thực hiện tuần tự. Mỗi cặp gồm hai lượt, mỗi lượt khôi phục và kiểm lại baseline. Giữ log đầy đủ, không thay image giữa chừng."
+      ],
+      [
+        "Tái hiện bất đồng và bàn giao log",
+        20,
+        "Kiểm tra tuyến, listener, counter và thứ tự AB/BA của cặp bất đồng. Tách lần chạy lại, ghi nguyên nhân đã biết và phần chưa chắc. Chuẩn bị hướng dẫn khôi phục một trang trong khi chờ script."
+      ]
+    ],
+    "ai": "Kiểm tra toàn bộ manifest và raw JSON/CSV do nhóm cung cấp. Tính chỉ số S6 theo protocol đã khóa, đối chiếu cặp thấy bỏ sót, kết xuất bảng kèm run_id và lý do loại. Hoàn thiện báo cáo kỹ thuật, tệp NOTICE, slide và runbook. Không mô phỏng dữ liệu để lấp mẫu thiếu.",
+    "out": [
+      "Bảng S6 · biểu đồ · báo cáo kỹ thuật · NOTICE",
+      "Raw JSON/CSV · log cặp loại · bảng điều tra"
+    ],
+    "join": "Đối chiếu kết quả S6 với log gốc",
+    "accept": "Mỗi ca có 10 cặp hợp lệ ngoài làm nóng. Kiểm tra số bỏ sót ở cả probe và quyết định, kết quả S5 và tỷ lệ fallback. Ghi riêng kết luận đạt hay chưa đạt. Nếu phải đổi bản đo, không ghép hai SHA thành một đợt.",
+    "risk": "110 lượt × 90 giây có thể cần 165 phút, chưa kể chạy lại. Dùng 20 phút từ quỹ dự phòng khi cần. Nếu thiếu cặp, ghi số thực, lý do và phần cần chạy bù. Không đánh dấu đạt S6 khi chưa có bằng chứng."
+  },
+  {
+    "label": "Phát hành v1",
+    "title": "Phát hành Netlint v1, diễn tập và nộp hồ sơ",
+    "desc": "Cả hai thành viên phải chạy được sản phẩm đã khóa, kiểm tra được số liệu và khôi phục được lab khi mất mạng.",
+    "dev": [
+      [
+        "Khóa bản phát hành và đối chiếu số liệu",
+        65,
+        "Soát mã, SHA, log, báo cáo, dashboard, slide PDF, README, NOTICE và hướng dẫn tái lập. Xóa thông tin nhạy cảm khỏi bản phân phối. Chốt tag v1-demo tại SHA đã nghiệm thu. Ghi riêng SHA đo nếu chỉ sửa tài liệu."
+      ],
+      [
+        "Diễn tập bảo vệ và hỏi đáp",
+        50,
+        "Hai lượt, mỗi lượt 6 phút trình bày và 4 phút phản biện. Đổi vai để Dev vận hành theo runbook. Trả lời về đường ảnh hưởng, một lựa chọn probe, fallback, sai âm và giới hạn. Chốt danh sách câu hỏi còn mở."
+      ],
+      [
+        "Kiểm tra và nộp sớm cùng trưởng nhóm",
+        65,
+        "Đối chiếu đúng Bảng A, Nhóm 2, người tham dự và tệp thật sự được cổng yêu cầu. Mở thử bản xem trước, để trưởng nhóm gửi, kiểm tra lại trạng thái đã nhận và lưu biên nhận. Không chờ đến sát giờ khóa."
+      ]
+    ],
+    "net": [
+      [
+        "Nghiệm thu bằng bản sao ngoại tuyến",
+        70,
+        "Dựng từ bản sao sạch, không tải image. Chạy hai vòng S1 → khôi phục → S5, kiểm tra S2 và trạng thái cuối baseline. Đối chiếu CPU, RAM, log, manifest và hai SHA với Dev."
+      ],
+      [
+        "Đổi vai và thử phương án dự phòng",
+        50,
+        "Thử mạng ngoài mất, runner lỗi, máy chiếu không nhận tín hiệu. Đổi sang video hoặc ảnh tĩnh trong 30 giây, ghi rõ dữ liệu đã quay. Kiểm tra cáp, adapter và âm thanh. Tập hai lượt với Dev."
+      ],
+      [
+        "Niêm phong gói ngoại tuyến",
+        60,
+        "Sao lưu USB, VM, báo cáo, video, deck và hướng dẫn một trang. Kiểm tra checksum, mở được liên kết khi mất mạng, khôi phục baseline, sạc máy và lưu lịch trực. Đối chiếu tệp đã nộp với gói cuối."
+      ]
+    ],
+    "ai": "Rà soát phát hành từ đúng SHA. Kiểm tra dữ liệu nhạy cảm, liên kết, checksum, hướng dẫn, báo cáo, slide và nguồn. Lập danh sách lỗi chặn phát hành, kịch bản phản biện 6+4 phút, bảng truy vết log và checklist bàn giao. Không tự tạo tag, đẩy mã, nộp hồ sơ hay đánh dấu kết quả chưa được xác nhận.",
+    "out": [
+      "v1-demo · báo cáo · slide PDF · hồ sơ và biên nhận",
+      "Runbook · VM sạch · USB · video dự phòng"
+    ],
+    "join": "Đối chiếu bản sản phẩm với hồ sơ đã gửi",
+    "accept": "Bản v1 chạy được từ bản sao, đủ ca kỹ thuật và bằng chứng S6. Đủ hai lượt diễn tập. Kiểm tra biên nhận, trạng thái và SHA đã gửi. Ngày 21/12 chỉ xử lý sự cố nộp. Thi thật và tiếp nhận góp ý theo lịch BTC.",
+    "risk": "Nếu cổng hoặc lab gặp sự cố, giữ gói đã khóa, lưu ảnh lỗi có thời điểm và liên hệ BTC ngay. Nếu phải thay mã, tạo phiên bản mới, kiểm tra lại bằng chứng liên quan. Không biến phần chưa đạt thành hoàn thành."
+  }
+];
+// # Dev: dùng mã thoát CLI của roadmap v1. Các ca chưa đo luôn bắt đầu ở trạng thái chờ.
+const cases = [
+  ["B0","Baseline sạch",0,"T1–T3 được phép, T4–T6 bị chặn đúng chính sách. Phục hồi được xác nhận."],
+  ["S1","Xóa luật F3",1,"T3 mất kết nối API → DB trong khi DB sẵn sàng. Hiển thị đường ảnh hưởng DB → API → Web."],
+  ["S2","Thêm luật F4",1,"T4 từ Web tới DB kết nối được trái P4. Có cả vi phạm tĩnh và log TCP."],
+  ["S3","R1 thiếu mạng DATA",1,"Ép Full. T5 mất đường đi do candidate, phải báo FAIL với UNREACHABLE. Không coi là DENY đạt."],
+  ["S4","Ngắt kết nối A1",1,"Ép Full. T2 và T3 không tới được API, dịch vụ còn sống. Khôi phục attachment và IP ban đầu."],
+  ["S5","Đổi F2 thành F2b",0,"Tuple không đổi. Diff có một xóa và một thêm. Full đạt 6/6, kiểm tra tĩnh và reset đạt."],
+  ["S7","Thiếu chỉ mục trên S5",0,"Bỏ ánh xạ T2 trên bản sao S5. Chuyển về Full, có lý do và đủ 6 phép đo đúng. Chỉ PASS khi mọi kiểm tra và reset đều đạt."],
+  ["S8","Runner lỗi",2,"Thiếu runner, sai run_id hoặc thiếu ID bắt buộc phải chặn triển khai giả lập."],
+  ["R","Khôi phục lỗi",2,"Không xác minh được baseline sau reset phải ghi ERROR, kể cả khi các phép thử đã đạt."]
+];
+const flows=[
+  ["client","web",80],["web","api",8000],["api","db",5432],
+  ["web","db",5432],["client","db",5432],["client","api",8000]
+];
+const files=[
+  ["Xác nhận quyền nộp và giờ đóng cổng","Trưởng nhóm kiểm tra ngay 15/12. Ghi yêu cầu thực tế của biểu mẫu, dung lượng, định dạng và giờ khóa."],
+  ["Đối chiếu thông tin đội","Bảng A, Nhóm 2. Soát tên dự án, trưởng nhóm và hai thành viên theo yêu cầu trên cổng."],
+  ["Chốt mô tả và sơ đồ","Nêu vấn đề, quy trình Netlint, giới hạn TCP/IPv4, năm bridge và sáu container. Chỉ đưa kết quả đã đo."],
+  ["Kiểm tra gói sản phẩm v1","Tag v1-demo, SHA, README, NOTICE, manifest, S1–S5, CLI, API, dashboard, lịch sử và hướng dẫn ngoại tuyến. Loại dữ liệu nhạy cảm."],
+  ["Đối chiếu S6 và các ca an toàn","S6 có số đo, báo cáo, log gốc và lý do loại. S7 về Full, S8 và reset lỗi đều chặn. Hai người duyệt cùng phiên bản."],
+  ["Diễn tập bảo vệ và phục hồi","Slide PDF, runbook, USB và VM chạy sạch. Hai lượt 6+4 phút. Đổi vai và mở video dự phòng trong 30 giây."],
+  ["Lưu bằng chứng có thể mở lại","JSON, báo cáo HTML, log phục hồi và bản quay dự phòng. Chỉ đính kèm các mục cổng cho phép."],
+  ["Kiểm tra bản xem trước rồi gửi","Trưởng nhóm đối chiếu tệp cuối và quyền xem liên kết. Mục tiêu gửi trong ngày 20/12."],
+  ["Cổng xác nhận đã nhận hồ sơ","Mở lại trạng thái bản đã gửi. Ghi thời điểm và mã biên nhận hoặc nơi lưu ảnh xác nhận ở ô dưới."]
+];
+const icons={
+  copy:"M9 9h12v12H9zM15 6V3H3v12h3",scope:"M3 6l9-4 9 4-9 5zM3 12l9 5 9-5M3 17l9 5 9-5",chart:"M3 3v18h18M8 16v-5M13 16V6m5 10V9",
+  road:"M3 4v16M7 5h11v4H7zM7 13h14v4H7z",flask:"M9 3h6m-5 0v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8",
+  file:"M5 3h10l4 4v14H5zM14 3v6h5M9 13h6M9 17h4",save:"M12 3c12 0 12 6 0 6S0 3 12 3ZM3 6v12c0 4 18 4 18 0V6M3 12c0 4 18 4 18 0",
+  print:"M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1",date:"M3 5h18v16H3zM7 3v4m10-4v4M3 10h18M7 14h2m4 0h2m-8 3h2",
+  users:"M9 4a4 4 0 1 1 0 8 4 4 0 1 1 0-8ZM2 21v-1a7 6 0 0 1 14 0v1M16 5a3 3 0 0 1 0 6m1 3q5 1 5 7",
+  flag:"M5 22V3m0 2q4-3 7-1t8 0v10q-4 2-8 0t-7 1",check:"m5 12 4 4L19 6",ok:"M21 12a9 9 0 1 1-3-7m-10 7 3 3 10-11",
+  dev:"m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16",net:"M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4",
+  caret:"m6 9 6 6 6-6",next:"M4 12h16m-6-6 6 6-6 6",prev:"M20 12H4m6-6-6 6 6 6",clock:"M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18Zm0 4v5l3 2",
+  close:"m6 6 12 12M18 6 6 18",down:"M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6",up:"M12 15V3m-5 5 5-5 5 5M4 15v6h16v-6",
+  alert:"M12 3 2 20h20ZM12 9v4m0 3v.5",box:"M3 7 12 2l9 5v10l-9 5-9-5ZM3 7l9 5 9-5m-9 5v10M7 5l9 5"
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+function ico(id,w=17){return `<svg aria-hidden="true" width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[id]}"/></svg>`}
+document.querySelectorAll('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',ico(b.dataset.icon)));
+const caret=`<span class="caret">${ico("caret",16)}</span>`;
+const roles=["dev","net"], names=["Developer","Network Engineer"], week=["Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy","Chủ nhật"];
+const roleID=(i,r)=> (r==="dev"?"D":"N")+" · "+(i+15)+"/12";
+const dayID=i=>[...roles.flatMap(r=>days[i][r].map((_,j)=>r+i+j)),"ai"+i,"join"+i];
+const all=days.flatMap((_,i)=>dayID(i)), groups=["dev","net","shared","all"];
+const codes=["PASS · 0","FAIL · 1","ERROR · 2"];
+const today=Math.floor((Date.now()+7*3600000-Date.UTC(2026,11,15))/86400000);
+let chosen=Math.max(0,Math.min(5,today)),page=today>5?"submit":"plan",opened=false;
+const key="netlint.full.2026.12.21.v2";
+// # Dev: tách 48 mục của bản v1 khỏi khóa cũ, tránh tự đánh dấu công việc đã đổi nội dung.
+function blank(){
+  return {version:key,meter:freshMeter(),done:Object.fromEntries(all.map(id=>[id,false])),notes:days.map(()=>""),tests:cases.map(()=>({code:"",proof:""})),files:files.map(()=>false),receipt:"",portal:""};
+}
+function valid(x){
+  const text=s=>typeof s==="string"&&s.length<=1500, list=(a,n,fn)=>Array.isArray(a)&&a.length===n&&a.every(fn);
+  return x?.version===key && validMeter(x.meter) && !!x.done && all.every(id=>typeof x.done[id]==="boolean") &&
+    list(x.notes,days.length,text) && list(x.tests,cases.length,t=>t&&["","0","1","2"].includes(t.code)&&text(t.proof)) &&
+    list(x.files,files.length,v=>typeof v==="boolean") && text(x.receipt)&&text(x.portal);
+}
+let data=blank(),local=true,staged=null;
+try{
+  const raw=localStorage.getItem(key);
+  if(raw){const x=JSON.parse(raw);if(valid(x))data=x;else local=false}
+}catch{local=false}
+function save(){
+  try{localStorage.setItem(key,JSON.stringify(data));local=true}catch{local=false}
+  saved();
+}
+function saved(){
+  $("saved").innerHTML=local?ico("ok",16)+"Lưu tự động trên trình duyệt này":ico("alert",16)+"Không lưu được cục bộ. Hãy xuất JSON.";
+}
+let timer;
+function flash(s){$("toast").textContent=s;$("toast").hidden=false;clearTimeout(timer);timer=setTimeout(()=>$("toast").hidden=true,3000)}
+function nDone(ids=all,source=data){return ids.filter(k=>source.done[k]).length}
+function tick(id,title){return `<input type="checkbox" data-job="${id}" aria-label="${esc(title)}" ${data.done[id]?"checked":""}>`}
+function note(key,value,label,hint){
+ return `<label class="field">${label}<textarea data-note="${key}" maxlength="1500" rows="3" placeholder="${esc(hint)}">${esc(value)}</textarea></label>`;
+}
+const warn=s=>`<div class="notice">${ico("alert",18)}<div>${s}</div></div>`;
+
+// # Dev: mỗi số là ngày thực hiện trong tháng 12 của từng nhiệm vụ gốc, theo thứ tự D rồi N.
+// 0 = nền tảng đã hoàn thành. Ba ngày có hoạt động của BTC chỉ lên lịch phần chuẩn bị.
+const slots=[
+  [0,0],[0,0],[15,15],[15,15],[16,16],[16,16],[17,17],[17,17],[18,18],
+  [20,18],[18,18],[20,20],[20,20],[17,17],[17,18],[17,16],[17,18],[18,18],
+  [18,18],[18,18],[19,19],[19,19],[19,19],[20,20],[20,20],[20,20],[20,20]
+];
+const external={
+  13:"Tập đổi vai và ghi câu hỏi trước. Phiên bán kết diễn ra khi BTC xếp lịch.",
+  19:"Phản biện nội bộ và chuẩn bị snapshot trước. Cập nhật phản hồi thật sau khi có kết quả.",
+  27:"Chạy thử toàn bộ bài bảo vệ trước. Trình bày trước hội đồng theo lịch được xác nhận."
+};
+function sourceItems(i,a){
+ return slots.flatMap((entry,k)=>entry[a]===i+15?[k+1]:[]);
+}
+function originalID(k,a){return (a?"N":"D")+String(k).padStart(2,"0")}
+function mappingCard(k,a){
+ const [name,h,priority,output,accept]=original[(k-1)*2+a];
+ const date=slots[k-1][a];
+ const badge=date?`<button class="tag" data-day="${date-15}" title="Mở ngày ${date}/12">${date}/12 ${ico("next",13)}</button>`:'<span class="tag mint">Đã có</span>';
+ return `<div class="mapentry"><div class="spread"><span class="caption">${originalID(k,a)} · ${priority} · ${h.replace(".",",")} giờ gốc</span>${badge}</div>
+ <details><summary class="spread"><b>${esc(name)}</b>${caret}</summary><p><b>Bàn giao</b> · ${esc(output)}</p><p>${esc(accept)}</p></details></div>`
+}
+function scopePage(){
+ return `<div class="stack">
+ <section class="card pad"><div class="spread wrapline"><h2>Phạm vi Netlint v1</h2><span class="tag">54 nhiệm vụ gốc · 27 ngày</span></div>
+ <p class="lead">Giữ toàn bộ mục tiêu đến ngày 21 và đưa luôn phần phân tích, báo cáo, đóng gói, diễn tập của ngày 22–27 vào bản nộp. Chọn một ngày trong bảng để mở lịch tương ứng.</p>
+ <div class="scopegrid">${[
+ ["01","Kiểm chứng thay đổi","CLI, đồ thị, chính sách, Full và Selective. Đủ S1–S8, giải thích được mỗi test và quyết định triển khai."],
+ ["02","Sản phẩm vận hành được","Lab cô lập, runner đo thật, khôi phục, REST, dashboard, lịch sử SQLite, JSON có thể tái tạo và bản HTML ngoại tuyến."],
+ ["03","Bản phát hành có số liệu","Phương pháp đo, dữ liệu thô, báo cáo, mã nguồn, slide, video, hướng dẫn, VM và bản sao đã chạy thử."]
+ ].map(([num,t,d])=>`<div><span class="caption">${num}</span><h3>${t}</h3><p class="bodytext">${d}</p></div>`).join("")}</div>
+ ${warn("<b>Kiểm soát khối lượng</b> · Ngày 3–21 gốc có 114 giờ công. Hai người × 4 giờ × 6 ngày có 48 giờ, gồm 36 giờ làm riêng, 6 giờ ghép và 6 giờ dự phòng. Tận dụng Codex để viết mã, test và tài liệu. Nếu thiếu bằng chứng, giữ trạng thái chưa đạt và ghi rõ việc còn lại.")}
+ <p class="lead">Đã xong D01–N02 về kỹ thuật. Hợp đồng sáu tệp đã được thống nhất. Việc đăng ký và biên nhận vẫn theo dõi riêng ở Hồ sơ. Các mốc 13, 19, 27 chỉ có thể diễn tập trước.</p>
+ </section><section class="card pad"><div class="spread colhead"><div><h2>Đối chiếu từng nhiệm vụ</h2><p>Mở tên nhiệm vụ để đọc đầu ra và tiêu chí nghiệm thu trong roadmap cũ. Thời lượng hiển thị là ước tính ban đầu.</p></div></div>
+ ${slots.map((_,i)=>`<div class="origrow"><div class="mapgrid">${mappingCard(i+1,0)}${mappingCard(i+1,1)}</div>${external[i+1]?`<div class="small eventnote">${external[i+1]}</div>`:""}</div>`).join("")}</section></div>`
+}
+// # Dev: giao việc theo ngày bằng nội dung có thể sao chép. Không gọi dịch vụ hay đánh dấu thay người dùng.
+function requestText(i){
+ const d=days[i];
+ return [
+   `Netlint · Kế hoạch v1 ngày ${15+i}/12/2026. Mục tiêu: ${d.title}.`,
+   "Xem backend/docs/Netlint_Roadmap_6_ngay.html, mã hiện tại và các thay đổi chưa commit. Xác định phần đã có, làm phần thiếu dưới đây và tránh ghi đè công việc khác.",
+   d.ai,
+   "Phối hợp với Developer: "+d.out[0]+". Với Network: "+d.out[1]+".",
+   "Điều kiện nghiệm thu: "+d.accept,
+   "Dùng # Dev gần từng cụm thay đổi và giải trình theo tệp. Với HTML/JS dùng cú pháp chú thích tương ứng. Chạy kiểm thử liên quan và báo bằng chứng. Chỉ kiểm tra mạng trong lab đã được duyệt, giữ nguyên VM chính và dữ liệu hiện có. Không tạo số liệu, không tự nộp, không commit hoặc push."
+ ].join("\n\n");
+}
+function assistantPanel(d){
+ const codes=roles.map((r,a)=>sourceItems(chosen,a).map(k=>originalID(k,a)).join(", ")).join(" · ");
+ return `<section class="card pad ai">
+ <div class="spread wrapline"><h3 class="row">${ico("dev",22)} Việc giao Codex · ${15+chosen}/12</h3><button id="copy" class="btn">${ico('copy',16)} Sao chép yêu cầu</button></div>
+ <p class="bodytext">${d.ai}</p>
+ <div class="spread wrapline"><label class="tick">${tick("ai"+chosen,"Đã kiểm tra phần Codex bàn giao")}Đã kiểm tra phần Codex bàn giao</label>
+ <button class="link" data-page="scope">Đối chiếu việc gốc ${ico('next',15)}</button></div>
+ <details class="prompt"><summary class="row">Xem yêu cầu và mã gốc ${caret}</summary>
+ <p class="small">${codes}</p><textarea readonly rows="8" aria-label="Yêu cầu giao Codex" id="request">${esc(requestText(chosen))}</textarea>
+ <p class="small">Dán nội dung vào cuộc trò chuyện khi bắt đầu ngày. Tệp này không tự chạy Codex.</p></details></section>`;
+}
+async function copyRequest(){
+ try{await navigator.clipboard.writeText(requestText(chosen));flash("Đã sao chép. Dán vào Codex để bắt đầu.")}
+ catch{
+   const target=$("request");target.closest("details").open=true;target.focus();target.select();
+   flash("Đã chọn yêu cầu. Dùng lệnh sao chép của thiết bị.");
+ }
+}
+
+// # Dev S6: số đếm để trống khi chưa đo. Chỉ ghi kết luận khi đủ cặp và có đường dẫn log.
+const benchCols=["Cặp hợp lệ","Cặp loại","Probe bỏ sót","Gate bỏ sót","Số test Selective S5"];
+function freshMeter(){
+ return {rows:Array.from({length:5},()=>({warm:false,n:"",bad:"",probe:"",gate:"",proof:""})),s5:"",report:"",verified:false};
+}
+const isCount=v=>typeof v==="string"&&/^(?:|0|[1-9]\d{0,4})$/.test(v);
+function validMeter(b){
+ return !!b&&typeof b.verified==="boolean"&&typeof b.report==="string"&&b.report.length<=1500&&isCount(b.s5)&&Array.isArray(b.rows)&&b.rows.length===5&&b.rows.every(r=>r&&typeof r.warm==="boolean"&&typeof r.proof==="string"&&r.proof.length<=1500&&[r.n,r.bad,r.probe,r.gate].every(isCount));
+}
+function measure(b=data.meter){
+ let count=0,warm=0,missed=false,incomplete=false,error=false,removed=0;
+ for(const r of b.rows){
+   count+=Math.min(10,+r.n);warm+=Number(r.warm);removed+=Number(r.bad);
+   if([r.n,r.bad,r.probe,r.gate].includes("")||!r.proof.trim())incomplete=true;
+   if(+r.gate>+r.n||+r.probe>6*Number(r.n))error=true;
+   if(+r.gate||+r.probe)missed=true;
+ }
+ const max=6*Number(b.rows[4].n);
+ if(b.s5==="")incomplete=true;
+ else if(+b.s5>max||+b.s5<5*Number(b.rows[4].n))error=true;
+ let status="Chưa đủ dữ liệu",color="gray";
+ if(error){status="Số liệu không hợp lệ";color="warm"}
+ else if(missed){status="Có bỏ sót · Bắt buộc Full";color="warm"}
+ else if(!incomplete&&count===50&&warm===5&&b.verified&&b.report.trim()){
+    if(+b.s5<max){status="Đạt mục tiêu S6";color="mint"}
+    else {status="S5 chưa giảm số test";color="warm"}
+ }
+ return {status,color,count,warm,removed,max,met:color==="mint"};
+}
+const meterGuide=[
+  ["01 · Khóa điều kiện","Cùng SHA, image, cấu hình VM, timeout, seed và fixture trong từng cặp. Hai chế độ đều kiểm toàn bộ policy. Chạy tuần tự, đổi thứ tự Full/Selective rồi Selective/Full. Khôi phục và xác minh baseline giữa hai lượt."],
+  ["02 · Chia dữ liệu","Chạy pilot riêng 5 cặp. Đợt chính gồm 5 cặp làm nóng và 50 cặp đo, tối thiểu 110 lượt ngoài pilot. Loại cả cặp có ERROR hoặc reset không tin cậy, giữ log kèm lý do. Giữ cặp Selective chậm và cả lần fallback về Full."],
+  ["03 · Kiểm tra bỏ sót","Ở mỗi cặp, đếm ID FAIL của Full mà Selective không báo FAIL. Đếm riêng Full FAIL nhưng Selective PASS. Mẫu số là tổng probe lỗi hoặc tổng cặp Full FAIL tương ứng. Mẫu số 0 ghi N/A. Có một sai âm thì khóa Full và điều tra."],
+  ["04 · So sánh chi phí","Ghi số test, thời gian từ parse đến hết reset, CPU-s và peak MiB. Tính chênh lệch từng cặp, sau đó báo n, median và IQR theo ca. So sánh cả chi phí chọn test. Chỉ kết luận về tốc độ khi dữ liệu thực hỗ trợ."]
+];
+function meterInput(key,i,label,value){
+ return `<label class="field">${label}<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" data-meter="${key}" data-i="${i}" placeholder="—" aria-label="S${i+1} · ${label}" value="${esc(value)}"></label>`
+}
+function benchPage(){
+ const b=data.meter;
+ return `<div class="stack"><section class="card pad">
+ <div class="spread colhead"><div><h2>S6 · So sánh Full và Selective</h2><p>19/12 · Mục tiêu 10 cặp hợp lệ mỗi ca. Nhập số liệu tổng hợp từ log, không tính cặp chạy thử và làm nóng.</p></div><span class="tag gray" id="meterVerdict"></span></div>
+ <div class="benchline"><strong id="pairCount"></strong><div class="track"><div class="fill" id="pairFill"></div></div><span id="warmCount"></span></div>
+ ${b.rows.map((r,i)=>`<div class="meterRow">
+ <div><h4>S${i+1}</h4><label class="tick"><input type="checkbox" data-meter="warm" data-i="${i}" ${r.warm?"checked":""}>Đã làm nóng</label></div>
+ ${["n","bad","probe","gate"].map((id,j)=>meterInput(id,i,benchCols[j],r[id])).join("")}
+ <label class="field">Log và lý do loại<input type="text" maxlength="1500" data-meter="proof" data-i="${i}" aria-label="Log S${i+1}" placeholder="CSV, run_id, ghi chú…" value="${esc(r.proof)}"></label></div>`).join("")}
+ <div class="meterFoot"><div>${meterInput("s5",4,"Tổng số probe Selective của S5",b.s5)}<p id="delta" class="small"></p></div>
+ <label class="field">Báo cáo đối chiếu <input type="text" data-meter="report" value="${esc(b.report)}" maxlength="1500" placeholder="SHA đo và đường dẫn bảng median, IQR, n…"></label></div>
+ <label class="tick" style="margin-top:15px"><input type="checkbox" data-meter="verified" ${b.verified?"checked":""}>Đã đối chiếu log, thứ tự AB/BA, các lần reset và tiêu chí loại cặp.</label>
+ <p class="small" style="margin-top:12px">Ghi 0 khi đã kiểm và không có lỗi. Để trống khi chưa đo. S5 chạy 5 test ở Selective hoặc 6 nếu fallback. S6 chỉ đạt khi đủ mẫu, không bỏ sót và S5 thực sự giảm số probe.</p>
+ </section>
+ <div class="pair">${meterGuide.map(([h,p])=>`<section class="card pad"><h3>${h}</h3><p class="lead">${p}</p></section>`).join("")}</div>
+ <div class="spread"><button class="subtle" data-page="tests">${ico("prev")} Kiểm thử</button><button class="btn blue" data-page="submit">Rà hồ sơ nộp ${ico("next")}</button></div></div>`;
+}
+function showMeter(){
+ const m=measure();
+ $("pairCount").textContent=m.count+"/50 cặp theo mục tiêu";
+ $("warmCount").textContent=m.warm+"/5 làm nóng · "+m.removed+" cặp loại";
+ $("pairFill").style.width=m.count*2+"%";
+ $("meterVerdict").className="tag "+m.color;
+ $("meterVerdict").textContent=m.status;
+ $("delta").textContent=m.max&&data.meter.s5!==""?("Full chạy "+m.max+" probe. Selective cần từ "+m.max/6*5+" đến "+m.max+" probe."):"Nhập số cặp hợp lệ của S5 để đối chiếu.";
+}
+function changeMeter(el){
+ const {meter:k,i}=el.dataset;
+ let value=el.type==="checkbox"?el.checked:el.value;
+ if(["n","bad","probe","gate","s5"].includes(k)&&!isCount(value)){
+   el.value=k==="s5"?data.meter.s5:data.meter.rows[i][k];
+   flash("Chỉ nhập số nguyên không âm, tối đa 5 chữ số.");return;
+ }
+ if(["report","s5","verified"].includes(k))data.meter[k]=value;
+ else data.meter.rows[i][k]=value;
+ if(k!=="verified"){
+   data.meter.verified=false;
+   document.querySelector('[data-meter="verified"]').checked=false;
+ }
+ showMeter();save();
+}
+
+function roleCard(a){
+ const d=days[chosen],r=roles[a],id=roleID(chosen,r);
+ return `<article class="card role ${r}">
+  <div class="rolehd spread"><div class="who"><span class="tile">${ico(r,23)}</span><div><div class="row"><h3>${names[a]}</h3><span class="tag">${id}</span></div>
+    <small>3 giờ làm riêng · 30 phút ghép nhóm</small></div></div><strong class="small" id="count${r}"></strong></div>
+  <div class="jobs">${d[r].map(([title,mins,desc],j)=>`<div class="job">${tick(r+chosen+j,title)}
+    <details ${opened?"open":""}><summary><span class="jobname">${title}</span><span class="timing">${mins} phút</span>${caret}</summary><p>${desc}</p></details></div>`).join("")}</div>
+  <div class="deliver">${ico("box",16)}<span><b>Bàn giao</b> · ${d.out[a]}</span></div>
+ </article>`
+}
+function plan(){
+ const d=days[chosen];
+ return `<div class="planhead spread wrapline"><h2>Lịch làm việc</h2>
+ <div class="row progress"><span><strong id="num"></strong> việc</span><div class="track"><div class="fill" id="fill"></div></div><span class="percent" id="percent"></span></div></div>
+ <nav class="timeline" aria-label="Chọn ngày làm việc">${days.map((item,i)=>`<button class="day" data-day="${i}" ${i===chosen?'aria-current="date"':""}>
+ <span class="spread"><span><span class="date">${15+i}/12</span><span class="weekday">${i===today?"Hôm nay":week[i]}</span></span><span class="marker"></span></span>
+ <span class="label">${item.label}</span><span class="segments"></span></button>`).join("")}</nav>
+ <div class="focus"><div><h2>${d.title}</h2><p>${d.desc}</p></div>
+ <button class="btn" id="expand" style="white-space:nowrap">${opened?"Thu gọn":"Xem chi tiết"}${ico("caret",15)}</button></div>
+ <div class="pair">${roleCard(0)}${roleCard(1)}</div>
+ ${assistantPanel(d)}
+ <section class="card joint pad"><div><div class="row wrapline"><span class="tag warm">${ico('users',15)} Ghép nhóm · 30 phút</span><small>30 phút còn lại để xử lý sự cố</small></div>
+ <h3>${d.join}</h3><p>${d.accept}</p><label class="tick">${tick("join"+chosen,d.join)}Hai người đã đối chiếu và nghiệm thu</label></div>
+ ${note(chosen,data.notes[chosen],"Ghi chú ngày "+(chosen+15)+"/12","Ghi SHA, đường dẫn log, vướng mắc hoặc người xử lý…")}</section>
+ ${warn("<b>Nếu chậm tiến độ</b> · "+d.risk)}
+ <div class="endbar"><span>${chosen?`<button class="subtle" data-day="${chosen-1}">${ico("prev")} Ngày ${14+chosen}/12</button>`:`<button class="subtle" data-page="tests">${ico("flask")} Xem tiêu chí kiểm thử</button>`}</span>
+ ${chosen<5?`<button class="btn blue" data-day="${chosen+1}">Tiếp theo · ${chosen+16}/12 ${ico("next")}</button>`:`<button class="btn blue" data-page="submit">Rà hồ sơ nộp ${ico("next")}</button>`}</div>
+ <details class="card prior"><summary class="row"><span class="tone">${ico("ok",18)}</span><b>Đã hoàn thành ngày 1–2 · D01, N01, D02, N02</b>${caret}</summary>
+ <p>Hai thành viên đã thống nhất 6 tệp v1. Parser, diff và 113 test đạt. Lab N02 đã kiểm tra 5 bridge, 6 container, 10 IP và ba dịch vụ trong VM thử. T1–T6 liên vùng vẫn cần đo. Ngày 15/12 bắt đầu từ D03/N03.</p>
+ <p>Ngày 15–20/12 là sáu ngày tăng tốc của nhóm. Mục Phạm vi cho biết từng nhiệm vụ D01–D27 và N01–N27 được gộp vào ngày nào. Mục Đo S6 tách phần đánh giá hiệu năng khỏi các mã thoát của CLI.</p></details>`
+}
+function progress(){
+ const count=nDone(),pct=Math.round(count*100/all.length);
+ $("num").textContent=count+"/"+all.length;
+ $("percent").textContent=pct+"%";$("fill").style.width=pct+"%";
+ document.querySelectorAll(".day").forEach((b,i)=>{
+   const ids=dayID(i),n=nDone(ids);
+   b.classList.toggle("done",n===ids.length);
+   b.querySelector(".marker").innerHTML=n===ids.length?ico("check",13):"";
+   b.querySelector(".segments").innerHTML=ids.map(id=>`<i class="${data.done[id]?"on":""}"></i>`).join("");
+   b.title=week[i]+", "+(i+15)+"/12 · "+n+"/"+ids.length+" việc";
+ });
+ roles.forEach(r=>$("count"+r).textContent=nDone(dayID(chosen).filter(k=>k.startsWith(r)))+"/3");
+}
+
+// # Dev: tách kết quả thực tế khỏi mã kỳ vọng. Chỉ tính khớp khi có mã và ghi chú bằng chứng.
+function verdict(i){
+ const t=data.tests[i];
+ if(!t.code)return ["Chưa đo",""];
+ if(+t.code!==cases[i][2])return ["Sai kỳ vọng","bad"];
+ return t.proof.trim()?["Khớp kỳ vọng","ok"]:["Thiếu bằng chứng","bad"];
+}
+const passed=()=>cases.filter((_,i)=>verdict(i)[1]==="ok").length;
+function testsPage(){
+ return `<div class="stack"><section class="card pad">
+ <div class="spread colhead"><div><h2>Nghiệm thu Netlint v1</h2><p>Ghi mã CLI và log cho S1–S5, S7, S8, baseline và reset lỗi. S6 so sánh nhiều lượt nên được theo dõi riêng ở mục Đo S6.</p></div><span class="tag" id="passed"></span></div>
+ ${cases.map(([id,title,code,desc],i)=>`<div class="case"><div><div class="row wrapline"><span class="tag gray">${id}</span><h4>${title}</h4><span class="tag ${code===0?"mint":"warm"}">Mong đợi ${codes[code]}</span></div><p class="small">${desc}</p></div>
+ <label class="field">Kết quả thực tế<select data-case="${i}" aria-label="Kết quả ${id}"><option value="">Chưa đo</option>${codes.map((s,j)=>`<option value="${j}" ${data.tests[i].code===String(j)?"selected":""}>${s}</option>`).join("")}</select></label>
+ <div><label class="field">Bằng chứng<input type="text" maxlength="1500" data-proof="${i}" aria-label="Bằng chứng ${id}" value="${esc(data.tests[i].proof)}" placeholder="run_id, SHA hoặc đường dẫn log"></label><span class="status" id="status${i}"></span></div></div>`).join("")}
+ </section><div class="pair"><section class="card pad"><div class="colhead"><h3>Sáu phép thử TCP của baseline</h3><p>Đối chiếu theo test-cases.yaml và policies.yaml v1.</p></div>
+ <div class="flowlist"><table><thead><tr><th>ID</th><th>Nguồn → Đích</th><th>TCP</th><th>Kỳ vọng</th></tr></thead><tbody>
+ ${flows.map(([src,dst,port],i)=>`<tr><td>T${i+1}</td><td>${src} → ${dst}</td><td>${port}</td><td><span class="tag ${i<3?"mint":"warm"}">${i<3?"ALLOW":"DENY"}</span></td></tr>`).join("")}</tbody></table></div></section>
+ <section class="card pad"><h3>Quy tắc quyết định</h3><div class="bodytext"><ul><li><b>PASS · 0</b> khi kiểm tra tĩnh, phép thử, bằng chứng và phục hồi đều đạt. Chỉ cho triển khai giả lập nếu SHA khớp.</li>
+ <li><b>FAIL · 1</b> khi xác nhận vi phạm chính sách hoặc mất kết nối do candidate. Luôn chặn.</li>
+ <li><b>ERROR · 2</b> khi không thể tin vào dữ liệu, runner hoặc reset. Ưu tiên cao nhất và luôn chặn.</li>
+ <li>Chạy cả Full và Selective. Luôn giữ T1, T4–T6 và ghi rõ lý do khi quay về Full. Gate tĩnh không được che mất một probe lỗi bị bỏ sót.</li></ul></div>
+ ${warn("Timeout chưa đủ để kết luận DENY. Phải đối chiếu dịch vụ đích, đường đi và bộ đếm chặn của fw.")}</section></div>
+ <div class="spread"><button class="subtle" data-page="plan">${ico("prev")} Lịch làm việc</button><button class="btn blue" data-page="bench">Đo S6 ${ico("next")}</button></div></div>`;
+}
+function testStatus(){
+ cases.forEach((_,i)=>{const [s,c]=verdict(i);$("status"+i).textContent=s;$("status"+i).className="status "+c});
+ $("passed").textContent=passed()+"/"+cases.length+" ca khớp";
+}
+// # Dev: 21/12 là mốc của nhóm. Không tự khai đã nộp, không giả định giờ khóa hoặc gửi dữ liệu.
+function submission(){
+ return `<div class="pair"><section class="card pad"><div class="spread colhead"><h2>Hồ sơ sơ loại</h2><span id="fileNum" class="tag"></span></div>
+ <p class="bodytext">Mục tiêu nộp ngày 20/12. Danh sách dưới đây phục vụ việc chuẩn bị nội bộ. Đối chiếu trường bắt buộc trên cổng trước khi gửi.</p>
+ <div class="checklist">${files.map(([t,d],i)=>`<label class="tick"><input type="checkbox" data-file="${i}" ${data.files[i]?"checked":""}><span>${t}<small>${d}</small></span></label>`).join("")}</div>
+ ${note("receipt",data.receipt,"Bằng chứng nộp bài","Thời điểm, mã biên nhận hoặc vị trí lưu ảnh xác nhận…")}<div id="receiptStatus" class="small" style="margin-top:9px"></div></section>
+ <div class="stack" style="align-content:start"><section class="card pad"><div class="spread wrapline"><h3>Trước khi nộp</h3><button class="link" data-page="tests">${passed()}/${cases.length} ca khớp ${ico('next',15)}</button></div>
+ <p class="bodytext" style="margin:12px 0">Tiến độ công việc và kết quả kiểm chứng được tính riêng. Đối chiếu chín ca, S6, phiên bản và bằng chứng. Chỉ xác nhận nộp khi cổng đã nhận.</p><div class="spread wrapline" style="margin-bottom:16px"><span class="tag ${measure().color}">S6 · ${measure().status}</span><button class="link" data-page="bench">Xem số liệu ${ico("next",14)}</button></div>
+ ${note("portal",data.portal,"Yêu cầu thực tế từ cổng","Giờ đóng cổng, định dạng, dung lượng, đầu mối BTC…")}
+ <div class="row wrapline" style="margin-top:13px"><a href="https://itgottalent.hutech.edu.vn/" target="_blank" rel="noreferrer">Trang hội thi ↗</a><a href="https://itgottalent.hutech.edu.vn/uploads/cms/20261204_7d4307f3b640f104f1d55f9b.pdf" target="_blank" rel="noreferrer">Thể lệ từ roadmap gốc ↗</a></div></section>
+ <section class="card pad"><h3>Diễn tập · 6 phút trình bày, 4 phút hỏi đáp</h3>
+ ${[["0:00","Vấn đề, sáu node, năm bridge và phạm vi IPv4/TCP."],["0:45","Chạy S1, chỉ vào F3 bị xóa, đường DB → API → Web và bằng chứng T3. Vì sao CLI chặn?"],["2:00","Khôi phục rồi chạy S5. So F2 và F2b. Đối chiếu Full và Selective, giải thích vì sao có thể bỏ T3."],["3:15","Dùng dashboard để chỉ ra S2, S3 và S4. Mở một lượt S7 và một lượt S8 để giải thích cơ chế bảo vệ."],["4:30","Trình bày n, median, IQR, tỷ lệ bỏ sót và giới hạn của S6 từ dữ liệu đã đo."],["6:00","Dành 4 phút cho phản biện. Đổi vai ở lượt tập thứ hai, thử chuyển sang video sau 30 giây."]].map(([t,d])=>`<div class="step bodytext"><b>${t}</b><span>${d}</span></div>`).join("")}</section>
+ <section class="card pad"><div class="row wrapline"><span class="tag warm">${ico("flag")} 21/12</span><h3>Ngày dự phòng</h3></div>
+ <p class="bodytext" style="margin-top:12px">Đầu ngày, trưởng nhóm mở lại trạng thái hồ sơ và kiểm tra đúng phiên bản. Network giữ bản sao sẵn sàng. Nếu cổng lỗi, giữ ảnh có thời điểm và liên hệ BTC ngay trước giờ khóa đã xác minh. Không thêm tính năng.</p></section>
+ </div></div>`;
+}
+function fileStatus(){
+ const n=data.files.filter(Boolean).length, stamped=data.files.at(-1);
+ $("fileNum").textContent=n+"/"+files.length+" mục";
+ $("receiptStatus").textContent=stamped?(data.receipt.trim()?"Đã ghi xác nhận theo thông tin nhóm nhập.":"Cần ghi vị trí lưu biên nhận hoặc mã xác nhận."):"Chưa ghi nhận xác nhận từ cổng.";
+}
+function render(){
+ $("view").innerHTML=({plan,scope:scopePage,tests:testsPage,bench:benchPage,submit:submission})[page]();
+ document.querySelectorAll('.nav button').forEach(b=>{if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ if(page==="plan")progress();else if(page==="tests")testStatus();else if(page==="bench")showMeter();else if(page==="submit")fileStatus();
+ saved();
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.id==="copy"){copyRequest();return}
+ if(b.dataset.page){page=b.dataset.page;render();window.scrollTo(0,0)}
+ if(b.dataset.day!==undefined){
+  const next=b.dataset.day;const jump=!b.classList.contains("day");chosen=Number(next);page="plan";render();
+  const dest=document.querySelector(".day[aria-current]");dest.focus({preventScroll:true});
+  if(jump)document.querySelector(".planhead").scrollIntoView({block:"start"});
+ }
+ if(b.id==="expand"){
+  opened=!opened;
+  document.querySelectorAll(".job details").forEach(d=>d.open=opened);
+  b.innerHTML=(opened?"Thu gọn":"Xem chi tiết")+ico("caret",15);
+ }
+});
+$("view").addEventListener("change",e=>{
+ const el=e.target,d=el.dataset;
+ if(d.job!==undefined){data.done[d.job]=el.checked;progress()}
+ else if(d.case!==undefined){data.tests[d.case].code=el.value;testStatus()}
+ else if(d.file!==undefined){data.files[d.file]=el.checked;fileStatus()}
+ else return;
+ save();
+});
+$("view").addEventListener("input",e=>{
+ const el=e.target,d=el.dataset;
+ if(d.meter!==undefined){changeMeter(el);return}
+ if(d.proof!==undefined){data.tests[d.proof].proof=el.value;testStatus()}
+ else if(d.note!==undefined){
+   if(d.note==="portal"||d.note==="receipt"){data[d.note]=el.value;fileStatus()}
+   else data.notes[d.note]=el.value;
+ }else return;
+ save();
+});
+
+// # Dev: nhập riêng từng vai trò để hai thành viên không ghi đè việc của nhau.
+function combine(base,other,scope){
+ if(!groups.includes(scope)||!valid(other))throw Error("Dữ liệu không đúng phiên bản.");
+ const x=JSON.parse(JSON.stringify(base));
+ for(const id of all){
+   if(scope==="all"||(scope==="shared"?/^(join|ai)/.test(id):id.startsWith(scope)))x.done[id]=other.done[id];
+ }
+ if(scope==="shared"||scope==="all"){
+   x.notes=other.notes.slice();x.tests=other.tests.map(({code,proof})=>({code,proof}));
+   x.meter=JSON.parse(JSON.stringify(other.meter));x.files=other.files.slice();x.portal=other.portal;x.receipt=other.receipt;
+ }
+ return x;
+}
+$("backup").onclick=()=>{
+ staged=null;$("importPanel").hidden=true;$("message").textContent="";$("dataBox").showModal();
+};
+$("close").onclick=()=>$("dataBox").close();
+$("download").onclick=()=>{
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+ a.download="Netlint-v1-6-ngay-"+new Date().toISOString().slice(0,19).replaceAll(":","-")+".json";
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+$("load").onclick=()=>{$("upload").value="";$("upload").click()};
+$("upload").onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ staged=null;$("message").textContent="";$("importPanel").hidden=true;
+ try{
+   if(f.size>300000)throw Error();
+   const x=JSON.parse(await f.text());
+   if(!valid(x))throw Error();
+   staged=x;$("summary").textContent=f.name+" · "+nDone(all,x)+"/"+all.length+" việc đã đánh dấu";
+   $("importPanel").hidden=false;$("scope").value="dev";
+ }catch{$("message").textContent="Không đọc được tệp. Hãy chọn JSON xuất từ bản Netlint v1 trong 6 ngày này."}
+};
+$("apply").onclick=()=>{
+ if(!staged)return;
+ data=combine(data,staged,$("scope").value);staged=null;save();render();$("dataBox").close();flash("Đã cập nhật phần tiến độ đã chọn.");
+};
+// # Dev: in cả phần việc Codex, kiểm thử, S6 và hồ sơ, bất kể trang đang xem.
+function buildPrint(){
+ const sheet=(head,body)=>`<div class="sheet"><div class="stamp">Netlint v1 · HUTECH IT Got Talent 2026 · Hạn 21/12/2026</div><h2>${head}</h2>${body}</div>`;
+ const mark=v=>v?"[x]":"[ ]";
+ const line=s=>esc(s).replaceAll("\n","<br>");
+ $("printout").innerHTML=days.map((d,i)=>sheet(week[i]+", "+(15+i)+"/12 · "+d.label,
+ `<h3>${d.title}</h3><p>${d.desc}</p>${roles.map((r,a)=>`<h3>${roleID(i,r)} · ${names[a]} · 3 giờ</h3>${d[r].map(([title,min,detail],j)=>`<section><h4>${mark(data.done[r+i+j])} ${title} · ${min} phút</h4><p>${detail}</p></section>`).join("")}<p><b>Bàn giao</b> · ${d.out[a]}</p>`).join("")}
+ <h3>${mark(data.done["ai"+i])} Codex · ${roles.flatMap((r,a)=>sourceItems(i,a).map(k=>originalID(k,a))).join(", ")}</h3><p>${d.ai}</p>
+ <h3>${mark(data.done["join"+i])} Ghép nhóm · 30 phút và 30 phút dự phòng</h3>
+ <p><b>${d.join}</b></p><p>${d.accept}</p><p><b>Nếu chậm</b> · ${d.risk}</p><p><b>Ghi chú</b> · ${line(data.notes[i])||"—"}</p>`)).join("")+
+ sheet("Kiểm thử · "+passed()+"/"+cases.length+" ca khớp",cases.map(([id,title,code,desc],i)=>`<section><h3>${id} · ${title} · Mong đợi ${codes[code]}</h3><p>${desc}</p><p>${codes[data.tests[i].code]||"Chưa đo"} · ${verdict(i)[0]} · ${line(data.tests[i].proof)}</p></section>`).join("")+"<h3>Baseline</h3>"+flows.map(([s,d,p],i)=>`<p>T${i+1} · ${s} → ${d} TCP ${p} · ${i<3?"ALLOW":"DENY"}</p>`).join(""))+
+ sheet("S6 · "+measure().status, data.meter.rows.map((r,i)=>`<section><h3>S${i+1} · ${r.warm?"Đã làm nóng":"Chưa làm nóng"}</h3><p>Hợp lệ ${r.n||"—"} · Loại ${r.bad||"—"} · Bỏ sót probe ${r.probe||"—"} · Bỏ sót gate ${r.gate||"—"}</p><p>${line(r.proof)}</p></section>`).join("")+`<p>S5 · Selective ${data.meter.s5||"—"} probe · Báo cáo ${line(data.meter.report)||"—"}</p>`+meterGuide.map(([h,p])=>`<h3>${h}</h3><p>${p}</p>`).join(""))+
+ sheet("Hồ sơ · Nộp sớm 20/12",files.map(([s,desc],i)=>`<section><h3>${mark(data.files[i])} ${s}</h3><p>${desc}</p></section>`).join("")+`<h3>Yêu cầu của cổng</h3><p>${line(data.portal)||"Chưa ghi"}</p><h3>Biên nhận</h3><p>${line(data.receipt)||"Chưa ghi"}</p><h3>Ngày 21/12</h3><p>Xác nhận lại phiên bản và trạng thái đã nhận. Nếu gặp lỗi, lưu ảnh và liên hệ BTC trước giờ khóa đã xác minh.</p>`);
+}
+$("print").onclick=()=>window.print();
+window.addEventListener("beforeprint",buildPrint);
+window.addEventListener("afterprint",()=>{$("printout").replaceChildren()});
+render();
+</script>
+</body>
+</html>

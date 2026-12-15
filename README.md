@@ -48,6 +48,7 @@ uv run python -m app.engines.diff
 ```
 
 The module loads [scenario S1](backend/contracts/v1/examples/S1), validates its references, and prints one change.
+After `uv sync --locked`, `uv run backend` runs the same demo.
 
 ```json
 [
@@ -78,9 +79,9 @@ flowchart LR
     D --> J["JSON diff"]
 ```
 
-1. **Read the inputs.** The [YAML loader](backend/app/parsers/yaml_loader.py) requires all five documents and rejects duplicate keys. The [JSON reader](backend/app/parsers/json_reader.py) separately checks result files for duplicate keys and repeated test IDs.
+1. **Read the inputs.** The [YAML loader](backend/app/parsers/yaml_loader.py) requires exactly five YAML documents and rejects duplicate keys. The [JSON reader](backend/app/parsers/json_reader.py) checks the v1 result against the same fixture, including revisions, selected IDs, expected outcomes and probe status.
 2. **Resolve references.** The [v1 contract](backend/app/schemas/contract.py) checks the topology ID, subnet membership, unique interface IPs, TCP port types and ranges, and references between documents. A probe pointing to a missing policy such as `P99` fails here.
-3. **Compare stable IDs.** The [diff engine](backend/app/engines/diff.py) compares `routes`, `attachments`, and `allow` independently. It ignores mapping order and revision labels. Renaming a rule produces a removal and an addition, even when its endpoints stay the same.
+3. **Compare stable IDs.** The [diff engine](backend/app/engines/diff.py) compares `routes`, `attachments`, and `allow` independently. It ignores mapping order, route destination order and revision labels. TCP source and destination remain directional. Renaming a rule produces a removal and an addition, even when its endpoints stay the same.
 
 Required route and attachment IDs resolve against the baseline. This lets a reviewer see when the candidate removes a required resource. A missing reference in the baseline itself is a validation error.
 
@@ -127,6 +128,8 @@ docker compose ps
 ```
 
 The lab publishes no service ports to the host. Check the two HTTP listeners from the `fw` container and database readiness from `db`.
+
+For a repeatable check of all five bridges, each container's addresses and the three listeners, run `python3 verify.py` from `lab/` with PyYAML installed. See the [N02 verification log](backend/docs/Review-N02.txt).
 
 ```bash
 docker compose exec fw wget -qO- http://10.42.10.10/health
@@ -176,6 +179,10 @@ To start the local health API, run `uv run uvicorn app.main:app --host 127.0.0.1
 
 ## 🗺️ Roadmap
 
+<!-- # Dev D02: link the six-day plan separately so the original milestone IDs remain traceable. -->
+Open the [six-day Netlint v1 roadmap](backend/docs/Netlint_Roadmap_6_ngay.html) locally to track work from 15–20 December 2026, record test evidence and prepare for the 21 December submission deadline. The milestone IDs below refer to the original schedule.
+
+<!-- # Dev D01: the team confirmed the six S1 files. Competition registration is tracked separately. -->
 | Milestone | Deliverable | Status |
 | --- | --- | --- |
 | D01 / N01 | Shared v1 contract and S1 fixtures | Complete |
@@ -193,5 +200,8 @@ The evaluation will compare all six probes with a dependency-based selection on 
 Netlint is a **HUTECH IT Got Talent 2026** project in the Computer Networks and Communications category. The [project brief](backend/docs/Netlint_Project_Description.md) describes the five evaluation scenarios and measurement plan in Vietnamese.
 
 Open the [interactive roadmap](backend/docs/Netlint_Roadmap.html) locally in a browser to explore the schedule, network design, and validation protocol. See the [lab guide](lab/README.md) for the network inventory, offline startup, and recorded N02 checks.
+
+<!-- # Dev D02: point reviewers to the test evidence and the remaining registration check. -->
+The [two-day review](backend/docs/Review-D02.md) records the fixes, test results and the remaining registration check.
 
 **Contributors** · Thanh Pham and tmnhuttp · [Project history](https://github.com/Thanhbo209/netlint/commits/main/)

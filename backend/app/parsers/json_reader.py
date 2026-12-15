@@ -3,13 +3,14 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
+# Dev D01: JSON và YAML phải nằm trong cùng một kịch bản đã kiểm tra đường dẫn.
+from app.parsers.paths import scenario_directory, scenario_file
+from app.parsers.yaml_loader import load_documents
+from app.schemas.contract import Contract
+from app.schemas.result import ValidationResult
+
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 
-REQUIRED_TOP_LEVEL_KEYS = {
-    "version",
-    "results",
-    "gate"
-}
 
 def _no_duplicate_pairs_hook(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     obj: dict[str, Any] = {}
@@ -20,21 +21,6 @@ def _no_duplicate_pairs_hook(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
         obj[key] = value
 
     return obj
-
-def _resolve_dir(base_dir: Path, scenario: str, filename: str) -> Path:
-    resolved_base = base_dir.resolve()
-    scenario_dir = (resolved_base / scenario).resolve()
-
-    if not scenario_dir.is_relative_to(resolved_base) or scenario_dir == resolved_base:
-        raise ValueError(f"Invalid scenario directory: {scenario!r}")
-
-    target_file = (scenario_dir / filename).resolve()
-    if not target_file.is_relative_to(scenario_dir) or target_file == scenario_dir:
-        raise ValueError(
-            f"Filename escapes or points to scenario directory: {filename!r}"
-        )
-
-    return target_file
 
 
 def _read_json(file_path: Path) -> dict[str, Any]:
@@ -57,16 +43,12 @@ def _read_json(file_path: Path) -> dict[str, Any]:
             f"Expected top-level JSON object in {file_path}, got {type(data).__name__}"
         )
 
-    missing_keys = sorted(REQUIRED_TOP_LEVEL_KEYS - data.keys())
-    if missing_keys:
-        raise ValueError(
-            f"Missing required keys in {file_path}: {', '.join(missing_keys)}"
-        )
-
     return data
 
+
+# Dev D01: giữ hàm kiểm tra results độc lập cho các lời gọi cũ của Dev.
 def validate_unique_result_ids(data: Mapping[str, Any]) -> None:
-    """Ensure every item in `results` has a unique non-empty `id`."""
+    """Ensure every result has a unique non-empty test ID."""
     results = data.get("results")
     if not isinstance(results, list):
         raise TypeError("Expected 'results' to be a list")
@@ -74,7 +56,9 @@ def validate_unique_result_ids(data: Mapping[str, Any]) -> None:
     seen_ids: set[str] = set()
     for index, item in enumerate(results):
         if not isinstance(item, Mapping):
-            raise TypeError(f"Expected object at results[{index}], got {type(item).__name__}")
+            raise TypeError(
+                f"Expected object at results[{index}], got {type(item).__name__}"
+            )
 
         test_id = item.get("id")
         if not isinstance(test_id, str) or not test_id.strip():
@@ -85,14 +69,18 @@ def validate_unique_result_ids(data: Mapping[str, Any]) -> None:
 
         seen_ids.add(test_id)
 
+
 def validation_result_reader(
     scenario: str,
     filename: str = "validation-result.json",
 ) -> dict[str, Any]:
-    base_path = BACKEND_DIR / "contracts" / "v1" / "examples"
-    json_path = _resolve_dir(base_path, scenario, filename)
-    data = _read_json(json_path)
+    # Dev D01: kiểm tra ID trùng ngay cả khi thư mục mẫu sai chỉ có JSON.
+    directory = scenario_directory(BACKEND_DIR, scenario)
+    data = _read_json(scenario_file(directory, filename))
+    result = ValidationResult.model_validate(data)
     validate_unique_result_ids(data)
+    # Dev D02: đối chiếu bản sửa, danh sách test và chính sách trước khi trả dict gốc.
+    result.check_contract(Contract.model_validate(load_documents(directory)))
     return data
 
 
