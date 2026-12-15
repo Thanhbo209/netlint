@@ -1,0 +1,10 @@
+version: "1.0"
+topology: lab1
+timeout_ms: 1500
+tests:
+  T1: {type: tcp, policy: P1, always: true}
+  T2: {type: tcp, policy: P2, always: false}
+  T3: {type: tcp, policy: P3, always: false}
+  T4: {type: tcp, policy: P4, always: true}
+  T5: {type: tcp, policy: P5, always: true}
+  T6: {type: tcp, policy: P6, always: true}

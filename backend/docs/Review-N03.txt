@@ -1,0 +1,191 @@
+# Dev N03 · 15/12/2026 · VMware thử n03test · 2 vCPU, 4 GiB, không có NIC ngoài.
+# Trích console Ubuntu theo giây kể từ boot. Bỏ dòng lặp về khởi động, đường đi và listener.
+# SHA-256 dưới đây kiểm tra tệp với LF. Lần N03_RESET_ON_ERROR giả lập lỗi sau khi nạp c1.
+ 10.169161  N03_START
+ 10.170292  Ubuntu 26.04.1 LTS
+ 10.171319  nftables v1.1.6 (Commodore Bullmoose #7)
+ 10.224657  N03_MEDIA
+ 10.307221  /mnt/netlint.bundle is okay
+ 10.308206  The bundle contains these 2 refs:
+ 10.309124  9429e0691b9457dd9bcd03a832ca42064048b135 refs/remotes/origin/dev
+ 10.310812  6f133a8f8b3fcb365246f59861a25df23450772d refs/remotes/origin/main
+ 10.312100  The bundle records a complete history.
+ 10.313202  The bundle uses this hash algorithm: sha1
+ 10.323430  * [new ref]         origin/dev -> origin/dev
+ 10.329785  Updating ca2291b..9429e06
+ 10.330836  Fast-forward
+ 10.333586  .gitignore                                       |   3 +
+ 10.335562  README.md                                        |  19 +-
+ 10.336962  backend/app/__init__.py                          |   4 +-
+ 10.338433  backend/app/engines/diff.py                      |  29 +-
+ 10.340432  backend/app/main.py                              |   4 +-
+ 10.342186  backend/app/parsers/json_reader.py               |  50 ++--
+ 10.343624  backend/app/parsers/paths.py                     |  22 ++
+ 10.344945  backend/app/parsers/yaml_loader.py               |  48 ++--
+ 10.346733  backend/app/schemas/contract.py                  |  96 ++++++-
+ 10.348598  backend/app/schemas/result.py                    | 100 +++++++
+ 10.349870  backend/docs/Netlint_Project_Description.md      |   2 +-
+ 10.351063  backend/docs/Netlint_Roadmap.html                | 344 -----------------------
+ 10.352619  backend/docs/Review-D02.md                       |  85 ++++++
+ 10.353976  backend/docs/Review-N02.txt                      |  67 +++++
+ 10.355235  backend/pyproject.toml                           |   3 +-
+ 10.356406  backend/tests/integration/test_contract_v1.py    | 100 +++++++
+ 10.357836  backend/tests/integration/test_health.py         |  12 +-
+ 10.359072  backend/tests/integration/test_lab.py            |  54 ++++
+ 10.360561  backend/tests/unit/test_cross_file_validation.py |  33 +++
+ 10.361777  backend/tests/unit/test_diff.py                  |  14 +
+ 10.363102  backend/tests/unit/test_topology.py              |  29 ++
+ 10.364761  lab/README.md                                    |  13 +
+ 10.366194  lab/compose.yaml                                 |  41 ++-
+ 10.367462  lab/images.txt                                   |   5 +-
+ 10.368639  lab/verify.py                                    | 102 +++++++
+ 10.370363  25 files changed, 836 insertions(+), 443 deletions(-)
+ 10.371941  create mode 100644 .gitignore
+ 10.372824  create mode 100644 backend/app/parsers/paths.py
+ 10.373879  create mode 100644 backend/app/schemas/result.py
+ 10.374937  delete mode 100644 backend/docs/Netlint_Roadmap.html
+ 10.376224  create mode 100644 backend/docs/Review-D02.md
+ 10.377659  create mode 100644 backend/docs/Review-N02.txt
+ 10.378892  create mode 100644 backend/tests/integration/test_lab.py
+ 10.380027  create mode 100644 lab/verify.py
+ 10.380902  ## dev
+ 10.386724  SYNC OK /tmp/tmp.kG0THvjbRN/netlint dev 9429e06
+ 10.387834  N03_SYNC_OK
+ 10.388553  SYNC SKIP: checkout has local changes or is not on dev/main. Kept original files.
+ 10.390965  * [new ref]         origin/dev -> origin/dev
+ 10.392041  Already on 'dev'
+ 10.392782  branch 'dev' set up to track 'origin/dev'.
+ 10.395002  SEPARATE COPY /tmp/tmp.kG0THvjbRN/separate/netlint dev 9429e06
+ 10.396675  N03_DIRTY_SAFE
+ 10.403490  netlint.tar.gz: OK
+ 11.265175  images.tar: OK
+ 11.265867  run.sh: OK
+ 11.266491  netlint.bundle: OK
+ 11.267246  sync.sh: OK
+ 11.282251  Logs: /root/Netlint-N03.TSlrAQ/lab/runs/n03.cjZyrL
+ 11.515997  29.10.2
+ 11.552924  Docker Compose version v5.8.1
+ 17.797020  Testing b1 ...
+ 24.451414  b1 exit=0
+ 24.452116  Testing c1 ...
+ 43.236093  c1 exit=1
+ 43.252758  b1 T1=ALLOW T2=ALLOW T3=ALLOW T4=DENY T5=DENY T6=DENY
+ 43.254149  c1 T1=ALLOW T2=ALLOW T3=DENY T4=DENY T5=DENY T6=DENY
+ 43.255180  N03 PASS | baseline 6/6 | S1 only T3 failed | reset 6/6
+ 43.256238  N03_MEDIA_OK
+ 43.263397  NO_DEFAULT_ROUTE
+ 43.281829  29.10.2
+ 43.319707  Docker Compose version v5.8.1
+ 43.324631  8042cc92982b94134bba7c76aacda3333ae58bba3bcf06dc6c86fa367c6cf465  check_s1.py
+ 43.326397  f84cfb0e93e9841584e50f85b154b15cc38fbf40528395f3aef15e03705a31a7  init_net.py
+ 43.328092  c5825b9d961ebd6e1de4eec268fd2f992eaa4b646f91fc0f76a678da44fd3168  runner.py
+ 43.329327  44eda8acd7d66d93fdf5495e8927569eae922b233b7cdcc42919b862c2f6fd8d  verify.py
+ 43.330526  410bb4710aaeaad20c8077a6192cbc2edbc86329b8a21559b55f20d6a124e81a  compose.yaml
+ 43.332084  186d41b0a91b7e430d90b293d4cff150d1479e9338e72f731839715a7e35f6d7  ../backend/contracts/v1/examples/S1/baseline.yaml
+ 43.334072  ab9f449963612abe81bc091600195618aaca909309a59eef1fa88413270f9a78  ../backend/contracts/v1/examples/S1/candidate.yaml
+ 43.335692  4ac1ab08f5c9ee73fb6e5cd5a6fa8d42f61b89e6fca26af516baec48274d78bd  ../backend/contracts/v1/examples/S1/policies.yaml
+ 43.337287  eeac82bd8b9a62924fb5d01be155be67e3857e8c8b234ab305f8fd939dd2813a  ../backend/contracts/v1/examples/S1/test-cases.yaml
+ 43.339542  e46247feff797cb1e9ba02ffe3050bcbe7a5de89f70e8d81389e774bcab6cae3  ../backend/contracts/v1/examples/S1/topology.yaml
+ 43.341177  N03_B0_BEGIN
+ 43.370907  manifest {"version":"1.0","fixture":"S1","revision":"b1","run_id":"n03-224d6c0cb8f94723ba572682b87ec775","sha256":"186d41b0a91b7e430d90b293d4cff150d1479e9338e72f731839715a7e35f6d7","selected":["T1","T2","T3","T4","T5","T6"],"timeout_ms":1500}
+ 43.484835  OK edge 10.42.0.0/24 internal gateway 10.42.0.1
+ 43.503774  OK transit 10.42.1.0/24 internal gateway 10.42.1.1
+ 43.518766  OK dmz 10.42.10.0/24 internal gateway 10.42.10.1
+ 43.534682  OK app 10.42.20.0/24 internal gateway 10.42.20.1
+ 43.550456  OK data 10.42.30.0/24 internal gateway 10.42.30.1
+ 43.681687  OK client 10.42.0.10/24
+ 43.813629  OK r1 10.42.0.2/24, 10.42.1.2/24
+ 43.964818  OK fw 10.42.1.3/24, 10.42.10.2/24, 10.42.20.2/24, 10.42.30.2/24
+ 44.129503  OK web 10.42.10.10/24
+ 44.202111  OK GET http://10.42.10.10:80/health -> web
+ 44.372388  OK api 10.42.20.10/24
+ 44.438078  OK GET http://10.42.20.10:8000/health -> api
+ 44.608970  OK db 10.42.30.10/24
+ 44.665711  10.42.30.10:5432 - accepting connections
+ 44.666782  N02 PASS | internal bridges, IPv4, no published ports, listeners | T1-T6 not run
+ 44.785992  fw applied b1
+ 44.819073  route r1 -> 10.42.10.10 via 10.42.1.3 dev eth1
+ 44.820776  route r1 -> 10.42.20.10 via 10.42.1.3 dev eth1
+ 44.822415  route r1 -> 10.42.30.10 via 10.42.1.3 dev eth1
+ 44.825463  route fw -> 10.42.0.10 via 10.42.1.2 dev eth3
+ 44.827218  route client -> 10.42.10.10 via 10.42.0.2 dev eth0
+ 44.828787  route client -> 10.42.20.10 via 10.42.0.2 dev eth0
+ 44.830725  route client -> 10.42.30.10 via 10.42.0.2 dev eth0
+ 44.832208  route web -> 10.42.0.10 via 10.42.10.2 dev eth0
+ 44.833729  route web -> 10.42.20.10 via 10.42.10.2 dev eth0
+ 44.835390  route web -> 10.42.30.10 via 10.42.10.2 dev eth0
+ 44.837158  route api -> 10.42.0.10 via 10.42.20.2 dev eth0
+ 44.838647  route api -> 10.42.10.10 via 10.42.20.2 dev eth0
+ 44.840134  route api -> 10.42.30.10 via 10.42.20.2 dev eth0
+ 44.842660  route db -> 10.42.0.10 via 10.42.30.2 dev eth0
+ 44.845723  route db -> 10.42.10.10 via 10.42.30.2 dev eth0
+ 44.848970  route db -> 10.42.20.10 via 10.42.30.2 dev eth0
+ 44.933545  baseline {"id":"T1","expected":"ALLOW","actual":"ALLOW","status":"PASS","ms":0.127,"evidence":{"src":"10.42.0.10","sport":54113,"dst":"10.42.10.10","port":80,"listener":"ready","tcp":"connected","fw":"accept","packets_before":0,"packets_after":4}}
+ 45.017586  baseline {"id":"T2","expected":"ALLOW","actual":"ALLOW","status":"PASS","ms":0.222,"evidence":{"src":"10.42.10.10","sport":51207,"dst":"10.42.20.10","port":8000,"listener":"ready","tcp":"connected","fw":"accept","packets_before":0,"packets_after":4}}
+ 45.099426  baseline {"id":"T3","expected":"ALLOW","actual":"ALLOW","status":"PASS","ms":0.124,"evidence":{"src":"10.42.20.10","sport":35063,"dst":"10.42.30.10","port":5432,"listener":"ready","tcp":"connected","fw":"accept","packets_before":0,"packets_after":4}}
+ 46.748284  baseline {"id":"T4","expected":"DENY","actual":"DENY","status":"PASS","ms":1501.9,"evidence":{"src":"10.42.10.10","sport":54199,"dst":"10.42.30.10","port":5432,"listener":"ready","tcp":"timeout","fw":"drop","packets_before":0,"packets_after":2}}
+ 48.398540  baseline {"id":"T5","expected":"DENY","actual":"DENY","status":"PASS","ms":1501.847,"evidence":{"src":"10.42.0.10","sport":42163,"dst":"10.42.30.10","port":5432,"listener":"ready","tcp":"timeout","fw":"drop","packets_before":0,"packets_after":2}}
+ 50.041545  baseline {"id":"T6","expected":"DENY","actual":"DENY","status":"PASS","ms":1501.736,"evidence":{"src":"10.42.0.10","sport":60325,"dst":"10.42.20.10","port":8000,"listener":"ready","tcp":"timeout","fw":"drop","packets_before":0,"packets_after":2}}
+ 50.055985  N03_B0_EXIT=0
+ 50.056678  N03_S1_BEGIN
+ 50.095911  manifest {"version":"1.0","fixture":"S1","revision":"c1","run_id":"n03-6410133eaed24d6c9f207287381f918b","sha256":"ab9f449963612abe81bc091600195618aaca909309a59eef1fa88413270f9a78","selected":["T1","T2","T3","T4","T5","T6"],"timeout_ms":1500}
+ 51.421075  fw applied b1
+ 51.583662  baseline {"id":"T1","expected":"ALLOW","actual":"ALLOW","status":"PASS","ms":0.151,"evidence":{"src":"10.42.0.10","sport":42977,"dst":"10.42.10.10","port":80,"listener":"ready","tcp":"connected","fw":"accept","packets_before":0,"packets_after":4}}
+ 51.677637  baseline {"id":"T2","expected":"ALLOW","actual":"ALLOW","status":"PASS","ms":0.185,"evidence":{"src":"10.42.10.10","sport":34617,"dst":"10.42.20.10","port":8000,"listener":"ready","tcp":"connected","fw":"accept","packets_before":0,"packets_after":4}}
+ 51.770498  baseline {"id":"T3","expected":"ALLOW","actual":"ALLOW","status":"PASS","ms":0.114,"evidence":{"src":"10.42.20.10","sport":36915,"dst":"10.42.30.10","port":5432,"listener":"ready","tcp":"connected","fw":"accept","packets_before":0,"packets_after":4}}
+ 53.431778  baseline {"id":"T4","expected":"DENY","actual":"DENY","status":"PASS","ms":1502.079,"evidence":{"src":"10.42.10.10","sport":36699,"dst":"10.42.30.10","port":5432,"listener":"ready","tcp":"timeout","fw":"drop","packets_before":0,"packets_after":2}}
+ 55.084908  baseline {"id":"T5","expected":"DENY","actual":"DENY","status":"PASS","ms":1501.703,"evidence":{"src":"10.42.0.10","sport":42359,"dst":"10.42.30.10","port":5432,"listener":"ready","tcp":"timeout","fw":"drop","packets_before":0,"packets_after":2}}
+ 56.731056  baseline {"id":"T6","expected":"DENY","actual":"DENY","status":"PASS","ms":1501.723,"evidence":{"src":"10.42.0.10","sport":60129,"dst":"10.42.20.10","port":8000,"listener":"ready","tcp":"timeout","fw":"drop","packets_before":0,"packets_after":2}}
+ 56.735359  fw applied c1
+ 56.820357  candidate {"id":"T1","expected":"ALLOW","actual":"ALLOW","status":"PASS","ms":0.136,"evidence":{"src":"10.42.0.10","sport":48191,"dst":"10.42.10.10","port":80,"listener":"ready","tcp":"connected","fw":"accept","packets_before":0,"packets_after":4}}
+ 56.903092  candidate {"id":"T2","expected":"ALLOW","actual":"ALLOW","status":"PASS","ms":0.135,"evidence":{"src":"10.42.10.10","sport":37015,"dst":"10.42.20.10","port":8000,"listener":"ready","tcp":"connected","fw":"accept","packets_before":0,"packets_after":4}}
+ 58.557643  candidate {"id":"T3","expected":"ALLOW","actual":"DENY","status":"FAIL","ms":1501.73,"evidence":{"src":"10.42.20.10","sport":34275,"dst":"10.42.30.10","port":5432,"listener":"ready","tcp":"timeout","fw":"drop","packets_before":0,"packets_after":2}}
+ 60.218039  candidate {"id":"T4","expected":"DENY","actual":"DENY","status":"PASS","ms":1501.134,"evidence":{"src":"10.42.10.10","sport":49691,"dst":"10.42.30.10","port":5432,"listener":"ready","tcp":"timeout","fw":"drop","packets_before":0,"packets_after":2}}
+ 61.881274  candidate {"id":"T5","expected":"DENY","actual":"DENY","status":"PASS","ms":1501.879,"evidence":{"src":"10.42.0.10","sport":42487,"dst":"10.42.30.10","port":5432,"listener":"ready","tcp":"timeout","fw":"drop","packets_before":0,"packets_after":2}}
+ 63.528869  candidate {"id":"T6","expected":"DENY","actual":"DENY","status":"PASS","ms":1501.848,"evidence":{"src":"10.42.0.10","sport":44411,"dst":"10.42.20.10","port":8000,"listener":"ready","tcp":"timeout","fw":"drop","packets_before":0,"packets_after":2}}
+ 63.535411  fw applied b1
+ 63.698386  reset {"id":"T1","expected":"ALLOW","actual":"ALLOW","status":"PASS","ms":0.144,"evidence":{"src":"10.42.0.10","sport":53929,"dst":"10.42.10.10","port":80,"listener":"ready","tcp":"connected","fw":"accept","packets_before":0,"packets_after":4}}
+ 63.782624  reset {"id":"T2","expected":"ALLOW","actual":"ALLOW","status":"PASS","ms":0.119,"evidence":{"src":"10.42.10.10","sport":54345,"dst":"10.42.20.10","port":8000,"listener":"ready","tcp":"connected","fw":"accept","packets_before":0,"packets_after":4}}
+ 63.869538  reset {"id":"T3","expected":"ALLOW","actual":"ALLOW","status":"PASS","ms":0.132,"evidence":{"src":"10.42.20.10","sport":43129,"dst":"10.42.30.10","port":5432,"listener":"ready","tcp":"connected","fw":"accept","packets_before":0,"packets_after":4}}
+ 65.522224  reset {"id":"T4","expected":"DENY","actual":"DENY","status":"PASS","ms":1501.7,"evidence":{"src":"10.42.10.10","sport":38897,"dst":"10.42.30.10","port":5432,"listener":"ready","tcp":"timeout","fw":"drop","packets_before":0,"packets_after":2}}
+ 67.167625  reset {"id":"T5","expected":"DENY","actual":"DENY","status":"PASS","ms":1501.539,"evidence":{"src":"10.42.0.10","sport":59709,"dst":"10.42.30.10","port":5432,"listener":"ready","tcp":"timeout","fw":"drop","packets_before":0,"packets_after":2}}
+ 68.805889  reset {"id":"T6","expected":"DENY","actual":"DENY","status":"PASS","ms":1501.522,"evidence":{"src":"10.42.0.10","sport":52343,"dst":"10.42.20.10","port":8000,"listener":"ready","tcp":"timeout","fw":"drop","packets_before":0,"packets_after":2}}
+ 68.822063  N03_S1_EXIT=1
+ 68.839865  b0 n03-224d6c0cb8f94723ba572682b87ec775 verified
+ 68.840952  s1 n03-6410133eaed24d6c9f207287381f918b verified
+ 68.842745  N03_NO_RUNNER
+ 68.887517  manifest {"version":"1.0","fixture":"S1","revision":"c1","run_id":"n03-45ce9ab5c7e04bd285ce0c00cddbe0fe","sha256":"ab9f449963612abe81bc091600195618aaca909309a59eef1fa88413270f9a78","selected":["T1","T2","T3","T4","T5","T6"],"timeout_ms":1500}
+ 68.887662  {"code": "LAB_ERROR", "field": "runner", "message": "Missing runner.py", "run_id": "n03-45ce9ab5c7e04bd285ce0c00cddbe0fe"}
+ 68.901951  N03_MISSING_EXIT=2
+ 68.902897  N03_RESET_ON_ERROR
+ 70.181820  fw applied b1
+ 70.323484  baseline {"id":"T1","expected":"ALLOW","actual":"ALLOW","status":"PASS","ms":0.118,"evidence":{"src":"10.42.0.10","sport":48495,"dst":"10.42.10.10","port":80,"listener":"ready","tcp":"connected","fw":"accept","packets_before":0,"packets_after":4}}
+ 70.402345  baseline {"id":"T2","expected":"ALLOW","actual":"ALLOW","status":"PASS","ms":0.12,"evidence":{"src":"10.42.10.10","sport":52593,"dst":"10.42.20.10","port":8000,"listener":"ready","tcp":"connected","fw":"accept","packets_before":0,"packets_after":4}}
+ 70.489480  baseline {"id":"T3","expected":"ALLOW","actual":"ALLOW","status":"PASS","ms":0.127,"evidence":{"src":"10.42.20.10","sport":37905,"dst":"10.42.30.10","port":5432,"listener":"ready","tcp":"connected","fw":"accept","packets_before":0,"packets_after":4}}
+ 72.141519  baseline {"id":"T4","expected":"DENY","actual":"DENY","status":"PASS","ms":1500.718,"evidence":{"src":"10.42.10.10","sport":36237,"dst":"10.42.30.10","port":5432,"listener":"ready","tcp":"timeout","fw":"drop","packets_before":0,"packets_after":2}}
+ 73.789018  baseline {"id":"T5","expected":"DENY","actual":"DENY","status":"PASS","ms":1501.128,"evidence":{"src":"10.42.0.10","sport":49809,"dst":"10.42.30.10","port":5432,"listener":"ready","tcp":"timeout","fw":"drop","packets_before":0,"packets_after":2}}
+ 75.419322  baseline {"id":"T6","expected":"DENY","actual":"DENY","status":"PASS","ms":1501.783,"evidence":{"src":"10.42.0.10","sport":46189,"dst":"10.42.20.10","port":8000,"listener":"ready","tcp":"timeout","fw":"drop","packets_before":0,"packets_after":2}}
+ 75.428289  fw applied c1
+ 75.438784  fw applied b1
+ 75.550109  reset {"id":"T1","expected":"ALLOW","actual":"ALLOW","status":"PASS","ms":0.127,"evidence":{"src":"10.42.0.10","sport":40827,"dst":"10.42.10.10","port":80,"listener":"ready","tcp":"connected","fw":"accept","packets_before":0,"packets_after":4}}
+ 75.629546  reset {"id":"T2","expected":"ALLOW","actual":"ALLOW","status":"PASS","ms":0.105,"evidence":{"src":"10.42.10.10","sport":55391,"dst":"10.42.20.10","port":8000,"listener":"ready","tcp":"connected","fw":"accept","packets_before":0,"packets_after":4}}
+ 75.706520  reset {"id":"T3","expected":"ALLOW","actual":"ALLOW","status":"PASS","ms":0.116,"evidence":{"src":"10.42.20.10","sport":47479,"dst":"10.42.30.10","port":5432,"listener":"ready","tcp":"connected","fw":"accept","packets_before":0,"packets_after":4}}
+ 77.346489  reset {"id":"T4","expected":"DENY","actual":"DENY","status":"PASS","ms":1501.514,"evidence":{"src":"10.42.10.10","sport":38495,"dst":"10.42.30.10","port":5432,"listener":"ready","tcp":"timeout","fw":"drop","packets_before":0,"packets_after":2}}
+ 78.987469  reset {"id":"T5","expected":"DENY","actual":"DENY","status":"PASS","ms":1500.955,"evidence":{"src":"10.42.0.10","sport":40987,"dst":"10.42.30.10","port":5432,"listener":"ready","tcp":"timeout","fw":"drop","packets_before":0,"packets_after":2}}
+ 80.620320  reset {"id":"T6","expected":"DENY","actual":"DENY","status":"PASS","ms":1501.21,"evidence":{"src":"10.42.0.10","sport":54607,"dst":"10.42.20.10","port":8000,"listener":"ready","tcp":"timeout","fw":"drop","packets_before":0,"packets_after":2}}
+ 80.703221  N03_RESET_ERROR_OK
+ 80.706267  table ip netlint_s1 {
+ 80.707162  chain forward {
+ 80.707801  type filter hook forward priority filter; policy drop;
+ 80.709070  ct direction reply ct state established,related accept
+ 80.710124  ip saddr 10.42.0.10 ip daddr 10.42.10.10 tcp dport 80 counter packets 4 bytes 216 accept comment "T1"
+ 80.712129  ip saddr 10.42.10.10 ip daddr 10.42.20.10 tcp dport 8000 counter packets 4 bytes 216 accept comment "T2"
+ 80.713745  ip saddr 10.42.20.10 ip daddr 10.42.30.10 tcp dport 5432 counter packets 8 bytes 432 accept comment "T3"
+ 80.715361  ip saddr 10.42.10.10 ip daddr 10.42.30.10 tcp dport 5432 counter packets 2 bytes 120 drop comment "T4"
+ 80.717329  ip saddr 10.42.0.10 ip daddr 10.42.30.10 tcp dport 5432 counter packets 2 bytes 120 drop comment "T5"
+ 80.718857  ip saddr 10.42.0.10 ip daddr 10.42.20.10 tcp dport 8000 counter packets 2 bytes 120 drop comment "T6"
+ 80.720842  }
+ 80.721355  }
+ 80.721919  N03_HOST_STATE_UNCHANGED
+ 80.722628  N03_FULL_OK
+ 80.723169  N03_RC=0

@@ -8,3 +8,6 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Per-run manifests, runner output and lab evidence
+/runs/
