@@ -145,7 +145,8 @@ docker compose down
 docker compose up -d --pull never --wait
 ```
 
-## 11. Giới hạn hiện tại – N02
+<!-- # Dev N03: mô tả trạng thái ngay sau Compose, trước khi chạy init_net.py. -->
+## 11. Giới hạn của Compose ở N02
 
 - Tất cả 5 mạng sử dụng internal: true.
 - Không publish cổng dịch vụ ra Docker Host.
@@ -178,6 +179,54 @@ docker compose up -d --pull never --wait
 - [Policies](../backend/contracts/v1/examples/S1/policies.yaml)
 - [Test Cases](../backend/contracts/v1/examples/S1/test-cases.yaml)
 
-## 14. Giai đoạn tiếp theo
+<!-- # Dev N03: tách kết quả N02 khi vừa up khỏi bước thiết lập và đo mạng liên vùng. -->
+## 14. N03 và runner S1
 
-N03 – Static Routing, IP Forwarding và Firewall Policy.
+Trong Ubuntu của lab, cần Docker Compose v2 trở lên, Python 3 với PyYAML, iproute2, nftables, nsenter, sysctl và sudo. Dùng đúng project Compose `netlint-lab` của nhóm và Docker cục bộ. Các subnet 10.42.x.0/24 phải dành riêng cho lab. Chỉ chạy trên VM thử nghiệm của nhóm.
+
+Từ thư mục `lab/` đã có hai image theo digest trong cache, chạy một lệnh sau.
+
+```bash
+# Dev N03: giữ container đang có, kiểm tra b1, c1 rồi xác nhận reset.
+bash run_n03.sh
+```
+
+Lệnh lưu JSON và log theo từng lần trong `lab/runs/`. Khi dùng đĩa ngoại tuyến `NETLINT`, chạy bằng tài khoản Ubuntu bình thường. Script kiểm SHA-256, giải nén vào thư mục mới trong Home và dùng image trong đĩa khi cache còn thiếu. Nếu đĩa có gói Git, script đồng bộ đúng nhánh dev hoặc main bằng fast-forward khi có đúng một bản dự án sạch được nhận diện. Xem `sync.log` tại thư mục vừa tạo. Bản có thay đổi cục bộ được giữ nguyên. Mã N03 vẫn chưa commit.
+
+```bash
+# Dev N03: Ubuntu 26.04 trên NetLab gắn DVD dưới /run/media. Hỗ trợ cả /media.
+disc="/run/media/$USER/NETLINT"
+if [ ! -f "$disc/run.sh" ]; then disc="/media/$USER/NETLINT"; fi
+bash "$disc/run.sh"
+```
+
+### Chạy từng bước
+
+<!-- # Dev N03: tránh phá container và dữ liệu DB khi nâng từ Compose N02 cũ. -->
+Nếu Docker giữ container N02 cũ bằng `--no-recreate`, Web và API có thể thiếu `State.Health`. Khi đó `verify.py` kiểm tra trực tiếp nội dung HTTP của từng dịch vụ và chạy `pg_isready` cho DB. Nếu Docker có trạng thái sức khỏe, trạng thái đó cũng phải là `healthy`. Không cần `docker compose down` để cập nhật trình kiểm tra.
+
+```bash
+# Dev N03: chỉ cần up khi chưa có đủ container. Không dùng down để reset S1.
+sudo docker compose up -d --no-recreate --pull never --wait
+sudo python3 verify.py
+sudo python3 init_net.py
+sudo python3 check_s1.py b1
+sudo python3 check_s1.py c1
+```
+
+- `init_net.py` đối chiếu SHA-256 của năm YAML S1, khóa lượt chạy, kiểm namespace, nạp bảng `ip netlint_s1` trong fw, cài 16 tuyến cụ thể và bật chuyển tiếp IPv4 trên fw và r1. Gọi lại để đặt b1 sau khi container được tạo lại. Thao tác này không sửa bảng nft của host.
+- `runner.py` kiểm đủ T1–T6 ở b1. Với c1, runner đổi chính sách trong fw, đo các ID được chọn, phục hồi b1 trong `finally` và kiểm lại sáu luồng. Từng phép thử bind địa chỉ nguồn, chờ tối đa 1.500 ms và so bộ đếm ở fw. Một timeout thiếu bằng chứng hoặc mất listener trả lỗi hạ tầng. Lệnh chạy lại b1 là cách khôi phục sau mất điện hoặc SIGKILL.
+- `check_s1.py` là lệnh kiểm tra riêng cho Network, không đưa ra quyết định triển khai của backend. Mã 0 cho baseline đạt, mã 1 khi phát hiện vi phạm chính sách, mã 2 khi kết quả không đáng tin. S1 đúng kịch bản nếu chỉ T3 thất bại rồi reset đạt 6/6. Lệnh `run_n03.sh` trả 0 khi chứng minh được toàn bộ chuỗi này.
+
+### Giao tiếp với Dev
+
+Truyền một đối số JSON bằng argv. Có thể bổ sung trường `sha256` là SHA-256 của YAML revision tương ứng sau chuẩn hóa LF.
+
+```bash
+# Dev N04: ví dụ hợp đồng v1 cho S1. Dùng run_id riêng cho từng lần tích hợp.
+sudo python3 runner.py '{"version":"1.0","fixture":"S1","revision":"c1","run_id":"n03-example","selected":["T1","T2","T3","T4","T5","T6"],"timeout_ms":1500}'
+```
+
+Runner chỉ ghi một object JSON ra stdout và log ra stderr. Object thành công có `version`, `run_id`, `revision`, `results` theo thứ tự selected. Runner trả 0 khi phép đo hợp lệ kể cả T3 FAIL. Lỗi manifest, lỗi môi trường hoặc không xác minh được reset trả 2. CLI Dev cần đặt giới hạn 90 giây, kiểm kết quả trước khi ghép diff, impact, static checks và gate.
+
+[Xem kết quả N03 và giải trình](../backend/docs/Review-N03.md) · [Nhật ký thử nghiệm](../backend/docs/Review-N03.txt)

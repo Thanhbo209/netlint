@@ -1,0 +1,3 @@
+# Dev N03: giữ cache và tệp đo cục bộ ngoài source, chỉ lưu bằng chứng đã chọn ở docs.
+__pycache__/
+runs/
