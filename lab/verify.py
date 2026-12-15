@@ -20,6 +20,32 @@ def docker(*args):
     return subprocess.check_output(["docker", *args], text=True, timeout=15).strip()
 
 
+def verify_listener(node, cid, ip, state):
+    # Dev N03: --no-recreate giữ Web/API N02 cũ không có State.Health.
+    # Luôn đo trực tiếp. Không bỏ qua trạng thái unhealthy hoặc starting của Docker.
+    if state.get("Running") is not True:
+        raise ValueError(f"{node}: container not running")
+    if "Health" in state:
+        health = state["Health"]
+        status = health.get("Status") if isinstance(health, dict) else None
+        if status != "healthy":
+            raise ValueError(f"{node}: Docker health={status!r}, expected healthy")
+    else:
+        print(f"INFO {node}: no Docker healthcheck, checking listener directly")
+
+    # Dev N03: timeout, sai nội dung hoặc pg_isready khác 0 đều chặn lượt đo.
+    if node == "db":
+        probe = ("pg_isready", "-t", "2", "-h", ip, "-p", "5432", "-U", "postgres")
+        print(docker("exec", cid, *probe))
+        return
+    port = {"web": 80, "api": 8000}[node]
+    url = f"http://{ip}:{port}/health"
+    body = docker("exec", cid, "wget", "-T", "2", "-qO-", url)
+    if body != node:
+        raise ValueError(f"{url}: expected {node}, got {body!r}")
+    print(f"OK GET {url} -> {body}")
+
+
 def verify():
     # Dev N02: lấy danh sách node và subnet từ bản S1 mà backend đang dùng.
     topology = yaml.safe_load(TOPOLOGY.read_text(encoding="utf-8"))
@@ -68,21 +94,9 @@ def verify():
             raise ValueError(f"{node}: found {actual}, expected {wanted}")
         print(f"OK {node} {', '.join(sorted(actual))}")
 
-        # Dev N02: kiểm tra dịch vụ tại IP nội bộ, chưa đo TCP liên vùng T1–T6.
+        # Dev N03: dùng trạng thái container đang chạy, không suy ra từ YAML mới.
         if node in ("web", "api", "db"):
-            if info["State"]["Health"]["Status"] != "healthy":
-                raise ValueError(f"{node}: listener not ready")
-            ip = next(iter(interfaces.values()))
-            if node == "db":
-                probe = ("pg_isready", "-h", ip, "-p", "5432", "-U", "postgres")
-                print(docker("exec", cid, *probe))
-            else:
-                port = 80 if node == "web" else 8000
-                url = f"http://{ip}:{port}/health"
-                body = docker("exec", cid, "wget", "-qO-", url)
-                if body != node:
-                    raise ValueError(f"{url}: expected {node}, got {body!r}")
-                print(f"OK GET {url} -> {body}")
+            verify_listener(node, cid, next(iter(interfaces.values())), info["State"])
     print(
         "N02 PASS | internal bridges, IPv4, no published ports, listeners | T1-T6 not run"
     )
