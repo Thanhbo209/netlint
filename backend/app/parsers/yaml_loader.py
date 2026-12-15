@@ -4,6 +4,9 @@ from typing import Any
 import yaml
 from yaml.constructor import ConstructorError
 
+# Dev D01: dùng chung cách xác định thư mục và tệp với trình đọc JSON.
+from app.parsers.paths import scenario_directory, scenario_file
+
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 
 REQUIRED_FILES = {
@@ -14,8 +17,10 @@ REQUIRED_FILES = {
     "topology.yaml",
 }
 
+
 class UniqueKeySafeLoader(yaml.SafeLoader):
     """SafeLoader that rejects duplicate keys in YAML mappings."""
+
     def construct_mapping(
         self, node: yaml.MappingNode, deep: bool = False
     ) -> dict[Any, Any]:
@@ -39,7 +44,7 @@ class UniqueKeySafeLoader(yaml.SafeLoader):
                     "while constructing a mapping",
                     node.start_mark,
                     f"found unhashable key {key!r}",
-                    key_node.start_mark
+                    key_node.start_mark,
                 ) from exc
 
             if key in mapping:
@@ -47,7 +52,7 @@ class UniqueKeySafeLoader(yaml.SafeLoader):
                     "while constructing a mapping",
                     node.start_mark,
                     f"found duplicate key {key!r} at line {key_node.start_mark.line + 1}",
-                    key_node.start_mark
+                    key_node.start_mark,
                 )
 
             mapping[key] = self.construct_object(value_node, deep=deep)
@@ -69,34 +74,29 @@ def _parse_yaml_file(yaml_file: Path) -> dict[str, Any]:
 
     return data
 
+
 def yaml_loader(scenario: str) -> dict[str, Any]:
-    base_path = (BACKEND_DIR/ "contracts" / "v1" / "examples").resolve()
-    yaml_path = (base_path / scenario).resolve()
+    # Dev D01: giữ API cũ, tách phần đọc để JSON đối chiếu đúng thư mục.
+    return load_documents(scenario_directory(BACKEND_DIR, scenario))
 
-    if not yaml_path.is_relative_to(base_path) or yaml_path == base_path:
-        raise ValueError(f"Invalid scenario path: {scenario}")
-    
-    if not yaml_path.exists():
-        raise FileNotFoundError(f"Scenario directory not found: {yaml_path}")
-    
-    if not yaml_path.is_dir():
-        raise NotADirectoryError(f"Expect a directory, got file: {yaml_path}")
 
-    present_files = {p.name for p in yaml_path.glob("*.yaml")}
+def load_documents(directory: Path) -> dict[str, Any]:
+    # Dev D01: v1 có đúng 5 YAML. Báo cả tệp thiếu và tên dư do gõ nhầm.
+    present_files = {
+        p.name for p in directory.iterdir() if p.suffix.lower() in {".yaml", ".yml"}
+    }
     missing_files = sorted(REQUIRED_FILES - present_files)
-
     if missing_files:
-        raise ValueError(f"Missing required contract files: {'. '.join(missing_files)}")
-        
-    yaml_files = sorted(yaml_path.glob("*.yaml"))
-
-    if not yaml_files:
-        raise ValueError(f"No YAML files found in: {yaml_path}")
+        raise ValueError(f"Missing required contract files: {', '.join(missing_files)}")
+    extra = sorted(present_files - REQUIRED_FILES)
+    if extra:
+        raise ValueError(f"Unexpected contract files: {', '.join(extra)}")
 
     return {
-        yaml_file.stem: _parse_yaml_file(yaml_file)
-        for yaml_file in yaml_files
+        Path(name).stem: _parse_yaml_file(scenario_file(directory, name))
+        for name in sorted(REQUIRED_FILES)
     }
+
 
 if __name__ == "__main__":
     print(yaml_loader("S1"))

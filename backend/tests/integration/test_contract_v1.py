@@ -1,3 +1,5 @@
+# Dev D01: chỉ sửa JSON trong bản sao tạm để giữ nguyên mẫu của hai nhóm.
+import json
 import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -77,3 +79,101 @@ def test_reader_rejects_duplicate_json_keys(scenario_copy):
     )
     with pytest.raises(ValueError, match="Duplicate JSON key found: gate"):
         json_reader.validation_result_reader("S1")
+
+
+# Dev D01: tái hiện lỗi selected của Review-D01 và từng lỗi đối chiếu v1.
+@pytest.mark.parametrize(
+    "change, message",
+    [
+        (lambda d: d["selected"].append("T1"), "T1"),
+        (lambda d: d.pop("selected"), "selected"),
+        (lambda d: d.pop("results"), "results"),
+        (lambda d: d.pop("run_id"), "run_id"),
+        (lambda d: d.update(run_id="  "), "run_id"),
+        (lambda d: d.update(version="2.0"), "version"),
+        (lambda d: d.update(version=1.0), "version"),
+        (lambda d: d.update(extra=True), "extra"),
+        (lambda d: d.update(base="b9"), "base"),
+        (lambda d: d.update(revision="c9"), "revision"),
+        (lambda d: d["results"].pop(2), "T3"),
+        (lambda d: d["selected"].remove("T3"), "T3"),
+        (lambda d: d["results"][2].update(id="T99"), "T99"),
+        (lambda d: d["selected"].append("T99"), "T99"),
+        (lambda d: d["results"][2].update(expected="DENY"), "T3"),
+        (lambda d: d["results"][2].update(actual="ALLOW"), "T3"),
+        (lambda d: d["results"][2].update(ms=0), "T3"),
+        (lambda d: d["results"][2].update(status="SKIPPED"), "T3"),
+        (lambda d: d["results"][2].update(evidence="log.txt"), "T3"),
+        (lambda d: d["results"][2].update(status="PASS"), "T3"),
+        (lambda d: d.update(gate="PASS", exit_code=0), "PENDING"),
+        (lambda d: d.update(exit_code=0), "exit_code"),
+    ],
+)
+def test_reader_rejects_invalid_s1_result(scenario_copy, change, message):
+    path = scenario_copy / "validation-result.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    change(data)
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError, match=message):
+        json_reader.validation_result_reader("S1")
+
+
+def test_selective_result_keeps_unselected_tests(scenario_copy):
+    # Dev D01: test bỏ qua giữ một dòng SKIPPED, thứ tự kết quả không quan trọng.
+    path = scenario_copy / "validation-result.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["mode"] = "selective"
+    data["selected"].remove("T3")
+    data["results"][2]["status"] = "SKIPPED"
+    data["results"].reverse()
+    path.write_text(json.dumps(data), encoding="utf-8")
+    assert json_reader.validation_result_reader("S1") == data
+
+
+def test_loader_requires_all_five_files(scenario_copy):
+    # Dev D01: thiếu một YAML phải báo đúng tên tệp.
+    (scenario_copy / "policies.yaml").unlink()
+    with pytest.raises(ValueError, match="policies.yaml"):
+        yaml_loader.yaml_loader("S1")
+
+
+def test_loader_rejects_unexpected_yaml(scenario_copy):
+    # Dev D01: tên YAML sai phải bị phát hiện trước khi đọc nội dung.
+    (scenario_copy / "policy.yaml").write_text("typo: true", encoding="utf-8")
+    with pytest.raises(ValueError, match="policy.yaml"):
+        yaml_loader.yaml_loader("S1")
+
+
+def test_reader_compares_both_lists_to_catalog(scenario_copy):
+    # Dev D02: hai danh sách khớp nhau vẫn có thể cùng bỏ mất T3.
+    path = scenario_copy / "validation-result.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["results"].pop(2)
+    data["selected"].remove("T3")
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError, match="T3"):
+        json_reader.validation_result_reader("S1")
+
+
+def test_reader_keeps_mandatory_tests_in_selective_mode(scenario_copy):
+    # Dev D02: luôn chọn T4 vì test-cases.yaml đặt always=true.
+    path = scenario_copy / "validation-result.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["mode"] = "selective"
+    data["selected"].remove("T4")
+    data["results"][3]["status"] = "SKIPPED"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError, match="T4"):
+        json_reader.validation_result_reader("S1")
+
+
+def test_readers_keep_files_inside_fixture():
+    # Dev D01: hai trình đọc cùng kiểm tra thư mục gốc và giới hạn tên tệp.
+    with pytest.raises(ValueError, match="scenario"):
+        yaml_loader.yaml_loader("..")
+    with pytest.raises(ValueError, match="scenario"):
+        json_reader.validation_result_reader(".")
+    with pytest.raises(ValueError, match="Filename"):
+        json_reader.validation_result_reader(
+            "S1", "../invalid/duplicate-result-id.json"
+        )
